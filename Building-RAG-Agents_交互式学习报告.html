@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building RAG Agents with LLMs · 交互式学习报告（代码讲解 · 运行动画 · 面试问答）</title>
+<style>
+:root{
+  --bg:#f6f7f4; --surface:#ffffff; --ink:#1b1f1d; --muted:#5c6763; --soft:#eef1ec;
+  --line:#e1e6df; --green:#76b900; --green-d:#5d9600; --green-l:#eef7db;
+  --teal:#0f766e; --teal-l:#e0f2f0; --amber:#b45309; --amber-l:#fdf3e3;
+  --red:#b3261e; --red-l:#fdeceb; --blue:#1d4ed8; --blue-l:#e8effd;
+  --mono:"SF Mono","JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  --shadow:0 1px 2px rgba(20,30,25,.05),0 8px 24px rgba(20,30,25,.06);
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:74px}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+code,.code{font-family:var(--mono);font-size:.86em;background:#f1f4ef;padding:.12em .35em;border-radius:5px}
+/* ---------- topbar ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 20px}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap;font-weight:700;font-size:15px;color:var(--ink)}
+.brand .dot{width:13px;height:13px;border-radius:4px;background:linear-gradient(135deg,var(--green),#a5d800);flex:none}
+.nav-tabs{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:thin}
+.nav-tab{flex:none;padding:6px 11px;border-radius:20px;font-size:12.5px;color:var(--muted);cursor:pointer;border:1px solid transparent;user-select:none;transition:.18s}
+.nav-tab:hover{color:var(--ink);background:var(--soft)}
+.nav-tab.active{background:var(--green);color:#fff;font-weight:600}
+.progress-wrap{height:3px;background:#e9ece6;position:relative}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--green),#a5d800);transition:width .2s}
+/* ---------- layout ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+main{padding-top:88px;padding-bottom:120px}
+.sec{margin:56px 0;scroll-margin-top:80px}
+/* ---------- cover ---------- */
+.cover{background:linear-gradient(150deg,#16250a 0%,#243a12 55%,#33471c 100%);color:#fff;border-radius:22px;padding:52px 46px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.cover::after{content:"";position:absolute;right:-90px;top:-90px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(167,216,0,.28),transparent 65%)}
+.cover::before{content:"";position:absolute;right:90px;bottom:-120px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(118,185,0,.16),transparent 65%)}
+.cover .tag{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:4px 13px;border-radius:20px;font-size:12.5px;letter-spacing:.12em;margin-bottom:20px}
+.cover h1{font-size:clamp(26px,4vw,40px);line-height:1.25;letter-spacing:.01em;position:relative;z-index:1}
+.cover h1 b{color:#b8ea3a;font-weight:800}
+.cover .sub{color:#d7e4c4;margin-top:14px;font-size:16.5px;max-width:760px;position:relative;z-index:1}
+.cover .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;position:relative;z-index:1}
+.cover .chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:6px 14px;border-radius:20px;font-size:13px}
+/* ---------- how to ---------- */
+.howto{margin:26px 0 0}
+.howto h3{font-size:19px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.howto-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.howto-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;box-shadow:var(--shadow)}
+.howto-card .ic{font-size:22px}
+.howto-card h4{font-size:15px;margin:8px 0 6px}
+.howto-card p{font-size:13.5px;color:var(--muted)}
+/* ---------- section headers ---------- */
+.sec-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:8px}
+.sec-num{flex:none;width:54px;height:54px;border-radius:14px;background:var(--green);color:#fff;font-weight:800;font-size:21px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(118,185,0,.35)}
+.sec-num.n1{background:var(--green)} .sec-num.n2{background:#2e7d32} .sec-num.n3{background:#00695c}
+.sec-num.n4{background:#1565c0} .sec-num.n5{background:#6a1b9a} .sec-num.n6{background:#c62828}
+.sec-num.n7{background:#ad1457} .sec-num.n8{background:#e65100} .sec-num.n9{background:#283593}
+.sec-num.nx{background:#37474f} .sec-num.nq{background:#000}
+.sec-title{font-size:clamp(20px,2.6vw,26px);font-weight:800;line-height:1.3}
+.sec-en{color:var(--muted);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.sec-sub{color:var(--muted);max-width:900px;margin:10px 0 4px}
+.sec-rule{height:3px;background:linear-gradient(90deg,var(--green),transparent);border-radius:3px;margin:14px 0 26px}
+/* ---------- generic content ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);margin:16px 0}
+.card h4{font-size:16.5px;margin-bottom:10px}
+.lead{font-size:16.5px}
+.callout{border-radius:var(--radius);padding:16px 18px 16px 46px;margin:14px 0;position:relative;font-size:15px}
+.callout::before{content:attr(data-ic);position:absolute;left:14px;top:14px;font-size:20px}
+.callout .ct{font-weight:700;display:block;margin-bottom:4px;font-size:14px;letter-spacing:.03em}
+.c-idea{background:var(--green-l);border:1px solid #d6ebae}
+.c-warn{background:var(--amber-l);border:1px solid #f2ddb6}
+.c-intv{background:var(--teal-l);border:1px solid #bfe3df}
+.c-deep{background:var(--blue-l);border:1px solid #cddaf6}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700;background:var(--soft);color:var(--muted)}
+.badge.g{background:var(--green-l);color:var(--green-d)} .badge.r{background:var(--red-l);color:var(--red)} .badge.t{background:var(--teal-l);color:var(--teal)} .badge.a{background:var(--amber-l);color:var(--amber)}
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px;margin:14px 0}
+.tbl th{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);text-align:left;padding:9px 12px;font-weight:700;background:#fbfcf9}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:2px solid var(--ink)}
+.tbl code{white-space:nowrap}
+/* ---------- code viewer ---------- */
+.codebox{background:#10140f;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin:14px 0;border:1px solid #2a3028}
+.codebox-head{display:flex;align-items:center;gap:10px;padding:9px 16px;background:#1a201a;border-bottom:1px solid #2c342b;color:#aab5a6;font-size:12.5px}
+.codebox-head .cb-title{flex:1;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.codebox-head .cb-cta{color:#8fa08a;cursor:pointer;font-size:12px;border:1px solid #3a4438;padding:2px 10px;border-radius:12px;user-select:none}
+.codebox-head .cb-cta:hover{color:#cfe8a8;border-color:var(--green)}
+.codebox-head .dots{display:flex;gap:6px}
+.codebox-head .dots i{width:11px;height:11px;border-radius:50%;display:block}
+.codebox-head .dots i:nth-child(1){background:#e06c5a} .codebox-head .dots i:nth-child(2){background:#e5b85c} .codebox-head .dots i:nth-child(3){background:#76b900}
+.code-lines{overflow-x:auto;padding:10px 0}
+.code-line{display:flex;padding:0 16px;cursor:default;font-family:var(--mono);font-size:13.2px;line-height:1.7;white-space:pre;min-width:max-content}
+.code-line:hover{background:#1a2118}
+.code-line.hl{background:#283414}
+.code-line .ln{width:46px;flex:none;text-align:right;color:#55604f;padding-right:16px;user-select:none;opacity:.85}
+.code-line code{background:none;color:#d8e0d2;padding:0;font-size:inherit}
+.code-line .cm{color:#7d947a;font-style:italic}
+.code-line .st{color:#e6c07a}
+.code-line .kw{color:#8ec9e0}
+.code-line .fn{color:#9bd3a8}
+.code-line .p{color:#93a08d}
+.code-line .op{color:#e5b85c}
+.code-line[data-tip]{cursor:pointer}
+.code-line[data-tip]:hover .ln{color:var(--green)}
+.detail-panel{background:#f2f5ee;border-top:1px solid var(--line);padding:16px 20px;display:none;font-size:14.5px}
+.detail-panel.show{display:block;animation:fadein .25s}
+.detail-panel .dp-title{font-family:var(--mono);color:var(--green-d);font-weight:700;font-size:12.5px;margin-bottom:6px}
+.detail-panel .dp-body p{margin-bottom:8px}
+.detail-panel .dp-body p:last-child{margin-bottom:0}
+@keyframes fadein{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* ---------- animation ---------- */
+.anim{margin:18px 0}
+.anim-head{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;margin-bottom:10px}
+.anim-head .playico{color:var(--teal)}
+.anim-stage{position:relative;background:linear-gradient(180deg,#fbfcfa,#f2f5ef);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.node{position:absolute;transform:translate(-50%,-50%);background:#fff;border:1.5px solid #cfd8cb;border-radius:10px;padding:7px 12px;font-size:12.5px;line-height:1.45;text-align:center;box-shadow:0 2px 8px rgba(20,30,25,.07);transition:all .35s;color:#2c332f;min-width:30px}
+.node .nt{font-weight:700;display:block;font-size:12.5px}
+.node .nd{font-size:11px;color:var(--muted)}
+.node.small{padding:5px 9px;font-size:11.5px}
+.node.hot{border-color:var(--green);background:#f4fce3;box-shadow:0 0 0 3px rgba(118,185,0,.18),0 6px 16px rgba(118,185,0,.22);z-index:2}
+.node.dim{opacity:.28;filter:grayscale(.6)}
+.node.gone{opacity:0}
+.node .flowt{font-size:10.5px;color:#fff;background:var(--teal);padding:0 7px;border-radius:9px;position:absolute;top:-9px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.token{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#c8f08a,#76b900 60%,#4e7d00);box-shadow:0 0 0 4px rgba(118,185,0,.2),0 4px 12px rgba(20,40,0,.35);z-index:5;transition:transform .75s cubic-bezier(.55,0,.3,1),opacity .3s;pointer-events:none;opacity:0}
+.token.vis{opacity:1}
+.token.t2{width:13px;height:13px;background:radial-gradient(circle at 32% 30%,#9fe3dc,#0f766e 60%,#0a4f4a);box-shadow:0 0 0 4px rgba(15,118,110,.18),0 4px 12px rgba(0,40,35,.3)}
+.anim-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.anim-svg line,.anim-svg path{stroke:#b9c4b6;stroke-width:1.6;fill:none}
+.anim-svg .arrow{stroke:#9db098}
+.anim-svg .edge-hot{stroke:var(--green);stroke-width:2.4;stroke-dasharray:6 4;animation:dashmove 1s linear infinite}
+@keyframes dashmove{to{stroke-dashoffset:-10}}
+.anim-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.anim-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer;font-family:var(--sans);transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.anim-btn:hover{border-color:var(--green);color:var(--green-d);background:#fbfdf6}
+.anim-btn.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.anim-btn.primary:hover{background:var(--green-d);color:#fff}
+.anim-btn:disabled{opacity:.4;cursor:not-allowed}
+.anim-dots{display:flex;gap:5px;flex:1;flex-wrap:wrap}
+.anim-dot{width:9px;height:9px;border-radius:50%;background:#d4dcd2;transition:.2s;cursor:pointer}
+.anim-dot.on{background:var(--green);transform:scale(1.25)}
+.anim-dot.done{background:#a3c56a}
+.anim-caption{margin-top:10px;background:var(--soft);border-left:3px solid var(--green);padding:11px 16px;border-radius:0 10px 10px 0;font-size:14.5px;min-height:52px}
+.anim-caption .cap-i{color:var(--green-d);font-weight:700;margin-right:6px}
+.anim-note{font-size:12.5px;color:var(--muted);margin-top:8px}
+/* streaming terminal */
+.term{background:#0d1110;border-radius:14px;padding:18px 20px;font-family:var(--mono);font-size:13.5px;color:#c9d4c6;border:1px solid #2c342b;min-height:120px;position:relative;overflow:hidden}
+.term .cursor{display:inline-block;width:8px;height:16px;background:#76b900;vertical-align:-2px;animation:blink .8s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.term .tline{margin-bottom:4px;color:#8fa08a}
+.stream-cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.stream-cmp{grid-template-columns:1fr}}
+/* ---------- flashcards ---------- */
+.qa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:16px 0}
+.qa-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative}
+.qa-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(20,30,25,.1)}
+.qa-head{padding:12px 16px;border-bottom:1px dashed var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fbfcf9}
+.qa-q{padding:14px 16px 10px;font-weight:650;font-size:14.5px;line-height:1.55}
+.qa-a{display:none;padding:0 16px 16px;font-size:14px;color:#2f3834;border-top:1px solid var(--line);padding-top:12px;margin-top:2px}
+.qa-card.open .qa-a{display:block;animation:fadein .25s}
+.qa-card.open{border-color:#bcd88a}
+.qa-hint{position:absolute;top:12px;right:14px;font-size:11.5px;color:#9aa599;border:1px solid var(--line);border-radius:12px;padding:1px 8px}
+.qa-card.open .qa-hint{color:var(--green-d);border-color:#bcd88a}
+/* ---------- quiz ---------- */
+.quiz-q{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin:14px 0;box-shadow:var(--shadow)}
+.quiz-q .q-text{font-weight:650;margin-bottom:12px}
+.quiz-opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fbfcf9;border-radius:10px;padding:10px 14px;margin:7px 0;font-size:14.5px;cursor:pointer;font-family:var(--sans);transition:.15s;color:var(--ink)}
+.quiz-opt:hover{border-color:#a9c27d}
+.quiz-opt.correct{background:var(--green-l);border-color:var(--green);font-weight:700}
+.quiz-opt.wrong{background:var(--red-l);border-color:var(--red)}
+.quiz-feedback{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;font-size:14px;background:var(--blue-l);border:1px solid #cddaf6}
+.quiz-feedback.show{display:block;animation:fadein .25s}
+.quiz-score{font-weight:800;font-size:22px;color:var(--green-d)}
+/* ---------- misc ---------- */
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:14px 0}
+.toc-item{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;cursor:pointer;transition:.15s;box-shadow:var(--shadow)}
+.toc-item:hover{border-color:var(--green);transform:translateY(-1px)}
+.toc-item b{display:block;font-size:13px;margin-bottom:3px}
+.toc-item span{font-size:12px;color:var(--muted)}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-align:center;box-shadow:var(--shadow)}
+.kpi .v{font-size:22px;font-weight:800;color:var(--green-d)}
+.kpi .l{font-size:12.5px;color:var(--muted)}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:10px 0}
+.src-ref{font-size:12.5px;color:#8a948d}
+.arrowbox{display:inline-block;color:var(--teal);font-weight:800;margin:0 2px}
+.totop{position:fixed;right:22px;bottom:22px;width:44px;height:44px;border-radius:50%;background:var(--green);color:#fff;border:none;font-size:19px;cursor:pointer;box-shadow:0 6px 18px rgba(118,185,0,.4);z-index:90;opacity:0;pointer-events:none;transition:.25s}
+.totop.show{opacity:1;pointer-events:auto}
+.foot{text-align:center;color:var(--muted);font-size:13px;padding:34px 0 10px}
+.taglist{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 0}
+@media(max-width:820px){
+  .cover{padding:34px 24px}
+  .sec-head{gap:12px}
+  .sec-num{width:44px;height:44px;font-size:17px}
+}
+</style>
+</head>
+<body>
+<script>window.ANIM_DEFS = window.ANIM_DEFS || {};</script>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="dot"></span>RAG Agents 交互式学习报告</div>
+    <nav class="nav-tabs" id="navTabs">
+      <span class="nav-tab" data-target="sec-cover">总览</span>
+      <span class="nav-tab" data-target="sec-01">01 微服务</span>
+      <span class="nav-tab" data-target="sec-02">02 LLM服务</span>
+      <span class="nav-tab" data-target="sec-03">03 LCEL</span>
+      <span class="nav-tab" data-target="sec-04">04 运行状态链</span>
+      <span class="nav-tab" data-target="sec-05">05 大文档</span>
+      <span class="nav-tab" data-target="sec-06">06 嵌入</span>
+      <span class="nav-tab" data-target="sec-07">07 RAG</span>
+      <span class="nav-tab" data-target="sec-08">08 评估</span>
+      <span class="nav-tab" data-target="sec-09">09 LangServe</span>
+      <span class="nav-tab" data-target="sec-64">6.4 护栏</span>
+      <span class="nav-tab" data-target="sec-qa">面试题库</span>
+      <span class="nav-tab" data-target="sec-quiz">测验与速查</span>
+    </nav>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+</header>
+
+<main>
+<div class="wrap">
+
+<!-- ============ 封面 & 总览 ============ -->
+<section class="sec" id="sec-cover">
+  <div class="cover">
+    <span class="tag">NVIDIA DLI · 讲师认证面试备考 · 交互式学习报告</span>
+    <h1>使用 LLM 构建 <b>RAG 智能体</b> —— 代码讲解 · 运行动画 · 面试问答</h1>
+    <p class="sub">以课程 10 个 Jupyter Notebook 的全部代码为基础，逐行拆解运行原理，把「数据如何在链里流动」做成可以一步步播放的动画；再结合《Building RAG Agents with LLMs》认证面试知识点清单，给出深度问答与易错点分析，帮你同时拿下「看懂代码」和「通过面试」两件事。</p>
+    <div class="meta">
+      <span class="chip">🧩 10 个 Notebook 逐节精讲</span>
+      <span class="chip">▶️ 12 个运行动画</span>
+      <span class="chip">🎯 100+ 面试问答</span>
+      <span class="chip">✅ 自测测验</span>
+      <span class="chip">📋 API 速查表</span>
+    </div>
+  </div>
+
+  <div class="howto">
+    <h3>📖 怎么用这份报告</h3>
+    <div class="howto-cards">
+      <div class="howto-card"><div class="ic">🧪</div><h4>看代码怎么跑</h4><p>每节先读「关键代码」，点任意一行代码即可看到这一行的作用与坑。别急着跳过，先自己猜一遍再点。</p></div>
+      <div class="howto-card"><div class="ic">🎬</div><h4>播放运行动画</h4><p>每节都有一张「运行动画」图：点击 ▶ 播放，用 <b>圆点</b> 表示数据在组件间流动。可逐步 / 自动 / 跳步回看。</p></div>
+      <div class="howto-card"><div class="ic">🗂</div><h4>翻问答卡片</h4><p>每节末尾的「面试问答」卡片点击即翻开答案。先在心里默答，再对照评分要点。</p></div>
+      <div class="howto-card"><div class="ic">🏛</div><h4>总面试题库</h4><p>「面试题库」章节按认证知识点清单组织，覆盖 RAG 全链路，是临考前的主战场。</p></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:26px">
+    <h4>🗺️ 课程全景：9 个 Notebook 是如何串成一条 RAG 主线的</h4>
+    <p class="lead">这门课表面上是 9 个独立 Notebook，实际上是一条由浅入深、环环相扣的 RAG 工程主线。先用 01–02 建立「微服务 + 远程 LLM」的环境观，用 03–04 掌握 LangChain 编排与状态管理，再以 05 解决「文档太大装不进上下文」的问题，06 给出「语义检索」的方案，07 把两者合成完整的 RAG 流水线，08 教你用 LLM 当裁判评估它，09 把它部署成可被前端调用的服务；6.4 则是嵌入模型在生产安全上的一个应用（语义护栏）。理解这条主线，面试时你就能把任何问题挂到它对应的环节上。</p>
+    <table class="tbl">
+      <tr><th>#</th><th>Notebook</th><th>一句话定位</th><th>你学到的最关键动作</th></tr>
+      <tr><td><b>01</b></td><td>微服务环境</td><td>认识环境：多容器 + 端口</td><td>用 <code>requests</code> 调 <code>docker_router</code> 发现服务</td></tr>
+      <tr><td><b>02</b></td><td>LLM 服务与 AI 基础模型</td><td>如何远程调用大模型</td><td>requests → OpenAI 客户端 → <code>ChatNVIDIA</code> 三层抽象</td></tr>
+      <tr><td><b>03</b></td><td>LangChain 表达式语言（LCEL）</td><td>用 <code>|</code> 把函数串成流水线</td><td>Runnable + 隐式字典映射 + streaming</td></tr>
+      <tr><td><b>04</b></td><td>运行状态链</td><td>让状态在链里持续累积</td><td>Pydantic 知识库 + <code>RunnableAssign</code> 槽位填充</td></tr>
+      <tr><td><b>05</b></td><td>大文档处理</td><td>文档装不进上下文怎么办</td><td>分块 + 渐进式精炼摘要（Refine）</td></tr>
+      <tr><td><b>06</b></td><td>嵌入模型与语义推理</td><td>给文本一个「语义坐标」</td><td>bi-encoder 的 query / passage 双路径 + 余弦相似度</td></tr>
+      <tr><td><b>07</b></td><td>向量存储与 RAG</td><td>把检索装进链里</td><td>FAISS 索引 → 检索器 → 组装完整 RAG 链</td></tr>
+      <tr><td><b>08</b></td><td>RAG 评估</td><td>用 LLM 给 LLM 打分</td><td>合成问答对 + LLM-as-a-Judge 成对评估</td></tr>
+      <tr><td><b>09</b></td><td>LangServe</td><td>把链发布成 HTTP 端点</td><td>FastAPI + <code>add_routes</code> + <code>RemoteRunnable</code></td></tr>
+      <tr><td><b>6.4</b></td><td>语义护栏</td><td>用嵌入 + 分类器挡住「坏输入」</td><td>异步嵌入 + PCA/t-SNE + 分类器 + 分支提示</td></tr>
+    </table>
+    <p class="src-ref">本次讲解基于你工作区内的 10 个中文版 Notebook 原文代码，逐一核对。</p>
+  </div>
+</section>
+<!-- ============ 01 微服务 ============ -->
+<section class="sec" id="sec-01">
+  <div class="sec-head">
+    <div class="sec-num n1">01</div>
+    <div>
+      <div class="sec-title">微服务环境（Microservices）</div>
+      <div class="sec-en">你的云端环境 = 一堆通过端口通信的小容器</div>
+    </div>
+  </div>
+  <p class="sec-sub">本 Notebook 没有实际编程任务，但它是理解整门课的关键前提：你写的 Python 不是跑在一台「大机器」上，而是跑在众多微服务中的一个容器里，通过暴露的端口与其他服务通信。</p>
+  <div class="sec-rule"></div>
+
+  <div class="card">
+    <h4>🧭 这一节在讲什么</h4>
+    <p>课程环境由 Docker 编排（编排 = orchestration）的一组<strong>微服务</strong>组成：Jupyter、docker_router、frontend、llm_client、Jaeger、nginx 等。每个微服务是「封装了代码 + 运行时 + 依赖」的独立容器，只通过 <strong>网络端口</strong> 对外交流。容器内部默认看不到 Docker、看不到别的容器的文件系统，只能访问别人<em>主动暴露</em>的端口——这是安全设计，也是你需要学会用 <code>requests</code> 而不是 <code>!docker</code> 去交互的原因。</p>
+  </div>
+
+  <h4>⌨️ 关键代码（点击每一行看解释）</h4>
+  <div class="codebox">
+    <div class="codebox-head"><div class="dots"><i></i><i></i><i></i></div><span class="cb-title">01 · 发现运行中的微服务</span><span class="cb-cta" data-copy>复制</span></div>
+    <div class="code-lines">
+      <div class="code-line" data-tip="导入 requests：Python 发起 HTTP 请求的标准库，比 shell 的 curl 更 Pythonic。" data-dp="dp-01" data-line="1"><span class="ln">1</span><code>import requests</code></div>
+      <div class="code-line" data-tip="对 docker_router 的 8070 端口发 GET，路径 /containers 返回容器列表 JSON。容器名 docker_router 在容器内部会被 DNS 解析成它的 IP。" data-dp="dp-01" data-line="4"><span class="ln">4</span><code>for entry in requests.get("http://docker_router:8070/containers").json():</code></div>
+      <div class="code-line" data-tip=".get() 取字典键，缺省返回 None。这里用 status 字段过滤出仍在运行的服务。" data-dp="dp-01" data-line="5"><span class="ln">5</span><code>    if entry.get("status") == 'running':</code></div>
+      <div class="code-line" data-tip="打印服务名。输出顺序取决于 docker_router 返回的顺序，不要假设顺序稳定。" data-dp="dp-01" data-line="6"><span class="ln">6</span><code>        print(entry.get("name"))</code></div>
+    </div>
+    <div class="detail-panel" id="dp-01">
+      <div class="dp-title">这一行在做什么</div>
+      <div class="dp-body">
+        <p><b>第 1 行</b>：<code>requests</code> 是 Python 的标准 HTTP 客户端。上一行被注释掉的 <code>!curl</code> 是 shell 方式；在 Python 里用 requests 更利于把结果直接喂给后面的 <code>.json()</code> 处理。</p>
+        <p><b>第 4 行</b>：关键点在于 <code>docker_router</code> 不是域名而是<strong>容器名</strong>。在同一 Docker 网络中，容器名会被 Docker 内置 DNS 解析为对应容器的 IP，因此「用名字就能访问另一个服务」。8070 是 docker_router 暴露（publish）到容器网络的端口。<code>stream=False</code> 表示等响应完整到达后再解析，适合 JSON 这种需要整体解析的响应。</p>
+        <p><b>第 5 行</b>：docker_router 返回的是「所有容器」的列表，包括已停止的。<code>entry.get("status")</code> 用 <code>.get</code> 而不是 <code>entry["status"]</code>，避免缺键时抛 <code>KeyError</code>。</p>
+        <p><b>第 6 行</b>：<code>print</code> 把每个仍在运行的服务名打到 Jupyter 的 stdout——你只看到了名字，但背后意味着「我知道环境里有哪些可用的服务，以及各自负责什么」。</p>
+      </div>
+    </div>
+  </div>
+
+  <h4>🎬 运行动画：请求如何在微服务之间流动</h4>
+  <div class="anim" id="anim-01">
+    <div class="anim-head"><span class="playico">🎬</span> 微服务网络与端口路由</div>
+    <div class="anim-stage" id="stage-01" style="height:310px">
+      <div class="node" data-node="n_jup" style="left:12%;top:22%"><span class="nt">📓 Jupyter 容器</span><span class="nd">jupyter-notebook-server</span></div>
+      <div class="node" data-node="n_router" style="left:40%;top:22%"><span class="nt">🛰 docker_router</span><span class="nd">:8070/containers</span></div>
+      <div class="node" data-node="n_console" style="left:74%;top:22%"><span class="nt">🖥 终端输出</span><span class="nd">（等待返回…）</span></div>
+      <div class="node" data-node="n_browser" style="left:12%;top:72%"><span class="nt">🌐 浏览器</span><span class="nd">http://….courses.nvidia.com</span></div>
+      <div class="node" data-node="n_nginx" style="left:40%;top:72%"><span class="nt">🔀 nginx 反向代理</span><span class="nd">:80  /8090 → :8091</span></div>
+      <div class="node" data-node="n_front" style="left:74%;top:72%"><span class="nt">🖥 frontend 服务</span><span class="nd">:8090 (Gradio 界面)</span></div>
+    </div>
+    <div class="anim-controls"></div>
+    <div class="anim-caption"><span class="cap-i"></span><span class="cap-t"></span></div>
+    <div class="anim-note">舞台上的圆点就是一条 HTTP 请求。▶ 自动播放；◀ ▶ 手动步进；下方圆点可跳到任意一步。</div>
+  </div>
+  <script>
+  ANIM_DEFS['anim-01'] = {
+    stage:'stage-01',
+    edges:[['n_jup','n_router'],['n_router','n_console'],['n_browser','n_nginx'],['n_nginx','n_front']],
+    start:{on:['n_jup'], off:['n_router','n_console','n_browser','n_nginx','n_front']},
+    steps:[
+      {capt:"你在 Jupyter 里写 Python。Jupyter 本身也是一个容器，它没有安装 Docker，也拿不到主机的 Docker 权限——这是一种刻意为之的安全隔离。", off:['n_router','n_console','n_browser','n_nginx','n_front']},
+      {move:'n_router', capt:"你的代码发起 GET http://docker_router:8070/containers。容器名 docker_router 被 Docker 内建 DNS 解析成它的 IP，8070 是它暴露给容器网络的端口。", on:['n_router']},
+      {capt:"docker_router 运行在主机侧，替容器查看 Docker 状态，只开放少量查询接口（/help、/containers）——这就是「容器观察外界的小窗口」。", on:['n_router']},
+      {move:'n_console', on:['n_console'], off:['n_router'], text:{'#stage-01 [data-node=n_console] .nd':'frontend / llm_client / jaeger / …'}, capt:"响应以 JSON 列表返回。代码过滤 status=='running'，在终端打印出仍在运行的服务名。到这里，你就知道环境里有哪些可用的服务了。"},
+      {on:['n_browser'], off:['n_jup','n_router','n_console'], capt:"访问前端网页是另一条路。浏览器输入 http://….courses.nvidia.com/8090，请求首先到达网关层的 nginx 反向代理。"},
+      {move:'n_nginx', on:['n_nginx'], capt:"反向代理根据 URL 路径把请求路由到不同后端：/8090 → frontend 服务的 8091 端口（注意内外端口可以不一致）。"},
+      {move:'n_front', on:['n_front'], capt:"请求被转发到内部 frontend 容器 :8090 上的 Gradio 界面。你看到的是一个「干净的网址」，内部端口对用户完全隐藏。"},
+      {on:['n_nginx','n_front'], capt:"对比：直接访问原始端口 :8090 会得到功能受限、缺少代理保护的界面；走反向代理则隐藏后端、集中 SSL 证书与负载均衡——这是生产部署的标准姿势。", final:true}
+    ]
+  };
+  </script>
+
+  <div class="callout c-warn" data-ic="⚠️"><span class="ct">易错点 / 面试高频坑</span>
+    <p>① <b>在 Google Colab 里这些代码必然失败</b>——<code>docker_router</code> 只在课程环境里存在；② <code>!docker ps</code> 在容器内也会失败，这是安全设计而非配置缺失，面试官常借此考察你对「容器隔离」的理解；③ 微服务名会出现在 URL 里（如 <code>http://llm_client:9000</code>），换环境时域名和端口都要改，<strong>代码里写死地址是坏味道</strong>，生产上应使用服务发现 / 环境变量。</p>
+  </div>
+
+  <h4>🗂 面试问答（点击翻开）</h4>
+  <div class="qa-grid">
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">概念</span></div>
+      <div class="qa-q">为什么课程环境里不能在 Jupyter 容器中直接运行 docker ps？</div>
+      <div class="qa-a">因为容器默认是隔离的：它没有安装 Docker CLI，也没有访问宿主机 Docker daemon 的权限。如果任意容器都能控制 Docker daemon，就等同于能控制宿主机上的所有进程与资源，这是极高的安全风险。课程用 docker_router 这个「白名单式」的观察服务来提供有限可见性，正是隔离原则的体现。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">网络</span></div>
+      <div class="qa-q">从容器内部，怎样才能调用另一个微服务？</div>
+      <div class="qa-a">通过「服务名 + 暴露端口」发起网络请求。Docker 为同一网络中的容器提供内建 DNS，容器名（如 llm_client、docker_router）会被解析成对应容器的 IP；前提是目标服务通过 ports 或 expose 把端口开放到容器网络。这就是为什么代码里会出现 http://llm_client:9000 这样的地址。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">部署</span></div>
+      <div class="qa-q">原始端口访问 vs 反向代理访问，各自的取舍是什么？</div>
+      <div class="qa-a">原始端口访问（:8090）实现简单，但把后端端口直接暴露给用户，会带来端口保护失效、与默认服务器配置不兼容导致功能受限、以及安全面扩大等问题。反向代理（/8090 → 内部 :8091）隐藏了真实端口，减少后端暴露；还能统一 URL、集中管理 SSL 证书、做负载均衡。代价是多一个组件、多一跳延迟。生产环境几乎总是选反向代理。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge">概念</span></div>
+      <div class="qa-q">容器化（Containerization）给微服务带来的三个主要优势是什么？</div>
+      <div class="qa-a">可移植性（Portability）：代码连同运行时与依赖一起打包，可在不同环境间迁移；隔离性（Isolation）：服务独立运行、互不干扰，冲突最小化；可扩展性（Scalability）：可以按负载伸缩单个服务，并调整部署拓扑（哪些服务跑在哪些资源上）。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">思考题</span></div>
+      <div class="qa-q">哪些微服务应该按用户单独启动，哪些更适合长期持久运行？</div>
+      <div class="qa-a">按用户启动：需要独占资源的服务（如每个用户一个 LLM 推理实例、一个隔离的沙箱会话），因为共享会造成公平性问题和相互干扰。持久运行：基础设施型服务——网关、反向代理、追踪（Jaeger）、日志（Dozzle）、数据库。判断标准是「资源独占性」与「生命周期」：会话级资源跟着用户走，平台级组件常驻。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">安全</span></div>
+      <div class="qa-q">Docker 容器之间通过端口通信会带来哪些安全隐患？</div>
+      <div class="qa-a">① 暴露的端口可能在网络内被任意容器访问，如果服务缺认证就相当于开门揖盗；② 明文 HTTP 在跨主机传输时可能被中间人读取；③ 容器逃逸或配置不当会让「端口可见」变成「宿主机可访问」。对策：最小化暴露端口、加认证/鉴权、敏感服务走内部网络 + TLS、定期审查暴露面。</div>
+    </div>
+  </div>
+</section>
+<!-- ============ 02 LLM 服务 ============ -->
+<section class="sec" id="sec-02">
+  <div class="sec-head">
+    <div class="sec-num n2">02</div>
+    <div>
+      <div class="sec-title">LLM 服务与 AI 基础模型</div>
+      <div class="sec-en">三层抽象：requests → OpenAI 客户端 → ChatNVIDIA</div>
+    </div>
+  </div>
+  <p class="sec-sub">本机只是 CPU 环境，跑不动大模型。这一节的核心问题是：<strong>如何用一套标准接口，让任意客户端（curl / requests / OpenAI SDK / LangChain）都能调用远程 GPU 集群上的模型。</strong>答案是一条 OpenAI 兼容的 API 网关 + 三个递增的抽象层级。</p>
+  <div class="sec-rule"></div>
+
+  <div class="card">
+    <h4>🧭 这一节在讲什么</h4>
+    <p>从「黑盒托管 vs 自托管」的权衡讲起，落到 NVIDIA 的解法：AI 基础模型以 <strong>NIM 微服务</strong>形式托管在 DGX 集群上，通过 <strong>OpenAPI 兼容网关</strong>对外提供 <code>/v1/chat/completions</code> 这样的标准端点。课程环境里 <code>llm_client:9000</code> 就是一个「本地网关 + 密钥托管」的代理。你会写三种层级的调用方式，并学会 <strong>流式（streaming）</strong>——这对后面所有聊天界面都至关重要。</p>
+  </div>
+
+  <h4>⌨️ 关键代码（点击每一行看解释）</h4>
+  <div class="codebox">
+    <div class="codebox-head"><div class="dots"><i></i><i></i><i></i></div><span class="cb-title">02 · 底层：requests 手动流式调用</span><span class="cb-cta" data-copy>复制</span></div>
+    <div class="code-lines">
+      <div class="code-line" data-tip="stream=True 是关键：响应体不会一次性下载完，而是随网络一块块到达。你后续才能逐行消费。" data-dp="dp-02" data-line="1"><span class="ln">1</span><code>response = requests.post(invoke_url, headers=headers, json=payload, stream=True)</code></div>
+      <div class="code-line" data-tip="非 2xx 状态码会抛 HTTPError。调试时先确认这一行过了，再看内容。" data-dp="dp-02" data-line="2"><span class="ln">2</span><code>response.raise_for_status()</code></div>
+      <div class="code-line" data-tip="payload 里 messages 是聊天历史，temperature/top_p/max_tokens 控制采样，stream=True 开启流式。" data-dp="dp-02" data-line="4"><span class="ln">4</span><code>## payload = {"model":..., "messages":[{"role":"user","content":"Tell me hello in French"}], ...}</code></div>
+      <div class="code-line" data-tip="把一行 SSE 事件（bytes）解析成「增量文本」。'data: ' 前缀去掉后是 JSON，取 choices[0].delta.content。" data-dp="dp-02" data-line="6"><span class="ln">6</span><code>def get_stream_token(entry: bytes):</code></div>
+      <div class="code-line" data-tip="SSE 行以 'data: ' 开头；解码失败（如心跳行）返回空字符串。" data-dp="dp-02" data-line="9"><span class="ln">9</span><code>    if entry.startswith('data: '):</code></div>
+      <div class="code-line" data-tip="没有 choices 就返回空串（防止 index 越界）。链式 .get() 全部给出默认值，健壮但不优雅。" data-dp="dp-02" data-line="12"><span class="ln">12</span><code>    return (entry.get('choices') or [{}])[0].get('delta', {}).get('content') or ""</code></div>
+      <div class="code-line" data-tip="iter_lines() 逐行产出 SSE 事件；每行 print 不换行，token 就像打字机一样逐个拼出来。" data-dp="dp-02" data-line="14"><span class="ln">14</span><code>for line in response.iter_lines():</code></div>
+      <div class="code-line" data-tip="end='' 让输出保持在同一行，模拟「边生成边显示」。" data-dp="dp-02" data-line="15"><span class="ln">15</span><code>    print(get_stream_token(line), end="")</code></div>
+    </div>
+    <div class="detail-panel" id="dp-02">
+      <div class="dp-title">这一行在做什么</div>
+      <div class="dp-body">
+        <p><b>第 1 行</b>：<code>stream=True</code> 让 requests 不等待完整响应，而是把响应作为可迭代的流。此时<strong>不能</strong>直接 <code>.json()</code>，必须逐行消费——这是新手最常见的错误。</p>
+        <p><b>第 2 行</b>：<code>raise_for_status()</code> 在 HTTP 错误时抛出异常，防止你用 401/429 的响应体当正常内容解析。</p>
+        <p><b>第 6–12 行</b>：<code>get_stream_token</code> 把一行 SSE 事件解析成增量文本。SSE 格式是 <code>data: {JSON}</code>，去掉前 5 个字符后 <code>json.loads</code>；流式响应里每次只有 <code>choices[0].delta.content</code> 这一段增量（也可能为空）。<code>delta</code> 而不是 <code>message</code>——这是流式与非流式的本质区别。</p>
+        <p><b>第 14–15 行</b>：<code>iter_lines()</code> 按行分割字节流。最后一行通常是 <code>data: [DONE]</code>，解析时会落入 <code>except ValueError</code> 返回空串，正好优雅结束。</p>
+      </div>
+    </div>
+  </div>
+
+  <h4>🎬 运行动画 ①：同一个请求的三层抽象</h4>
+  <div class="anim" id="anim-02a">
+    <div class="anim-head"><span class="playico">🎬</span> requests / OpenAI 客户端 / ChatNVIDIA → 网关 → DGX 集群</div>
+    <div class="anim-stage" id="stage-02a" style="height:300px">
+      <div class="node" data-node="n_raw" style="left:12%;top:18%"><span class="nt">📦 requests</span><span class="nd">原始 HTTP</span></div>
+      <div class="node" data-node="n_oa" style="left:12%;top:46%"><span class="nt">🧰 OpenAI 客户端</span><span class="nd">规范封装</span></div>
+      <div class="node" data-node="n_lc" style="left:12%;top:74%"><span class="nt">🦜 ChatNVIDIA</span><span class="nd">LangChain 连接器</span></div>
+      <div class="node" data-node="n_gw" style="left:44%;top:46%"><span class="nt">🚪 API 网关</span><span class="nd">OpenAI 兼容 /v1</span></div>
+      <div class="node" data-node="n_llm" style="left:74%;top:28%"><span class="nt">🖥 llm_client :9000</span><span class="nd">课程本地网关</span></div>
+      <div class="node" data-node="n_dgx" style="left:74%;top:66%"><span class="nt">🖧 DGX 集群</span><span class="nd">GPU 节点 · 在途批处理</span></div>
+    </div>
+    <div class="anim-controls"></div>
+    <div class="anim-caption"><span class="cap-i"></span><span class="cap-t"></span></div>
+    <div class="anim-note">三种写法最后都汇到同一条 OpenAI 兼容通道——抽象层只改变「你写的代码」，不改变「线路上跑的字节」。</div>
+  </div>
+  <script>
+  ANIM_DEFS['anim-02a'] = {
+    stage:'stage-02a',
+    edges:[['n_raw','n_gw'],['n_oa','n_gw'],['n_lc','n_gw'],['n_gw','n_llm'],['n_gw','n_dgx'],['n_llm','n_dgx']],
+    start:{on:['n_raw','n_oa','n_lc'], off:['n_gw','n_llm','n_dgx']},
+    steps:[
+      {capt:"同一个请求：'Tell me hello in French'。左列是三种客户端写法，它们在内存里最终构造出几乎相同的 HTTP POST。", on:['n_raw','n_oa','n_lc']},
+      {move:'n_gw', on:['n_gw'], off:['n_raw'], capt:"requests 方式：手写 URL、headers、payload，自己解析 SSE。最底层，最灵活，也最啰嗦。"},
+      {move:'n_gw', on:['n_gw'], off:['n_oa'], capt:"OpenAI 客户端：base_url 指向 /v1，create() 自动管理 URL、超时、chunk 解析。你不再碰 bytes，拿到的是对象。"},
+      {move:'n_gw', on:['n_gw'], off:['n_lc'], capt:"ChatNVIDIA：LangChain 连接器，把同一端点翻译成 Runnable 的 invoke()/stream()。这是本课程之后所有代码的入口。"},
+      {move:'n_llm', on:['n_llm','n_gw'], capt:"课程环境：请求被 llm_client:9000 接收。它替你保管 API Key，还提供 /v1/models 发现模型列表。"},
+      {move:'n_dgx', on:['n_dgx'], off:['n_llm','n_gw'], capt:"llm_client 再转发到 NVIDIA DGX 集群上的真实推理节点。Kubernetes 负责路由、排队、自动扩缩容。"},
+      {capt:"节点内部开启在途批处理（In-flight Batching）：同一 GPU 上同时处理最多 256 个活跃请求，大幅提升吞吐——这是「推理很贵」下的工程优化。", on:['n_dgx'], final:true}
+    ]
+  };
+  </script>
+
+  <h4>🎬 运行动画 ②：流式 vs 非流式，token 到底怎么到达</h4>
+  <div class="stream-cmp">
+    <div>
+      <div style="font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px"><span class="badge g">非流式 stream=False</span> 等全部生成完，一次性返回</div>
+      <div class="term" id="term-non"><div class="tline">$ POST /v1/chat/completions …</div></div>
+    </div>
+    <div>
+      <div style="font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px"><span class="badge t">流式 stream=True</span> 生成一个 token 就推送一个</div>
+      <div class="term" id="term-str"><div class="tline">$ POST /v1/chat/completions …</div></div>
+    </div>
+  </div>
+  <div class="anim-controls">
+    <button class="anim-btn primary" id="btn-stream">▶ 开始对比</button>
+    <button class="anim-btn" id="btn-stream-reset">重置</button>
+  </div>
+  <div class="anim-caption"><span class="cap-i">注意</span><span class="cap-t" id="stream-capt">点击「开始对比」：非流式一次等待 ~1.5s 才吐出整句；流式约 250ms 就来了第一个 token，之后逐字浮现——所以聊天界面几乎都用流式。</span></div>
+
+  <h4>⌨️ 中间层：OpenAI 客户端（streaming 写法对比）</h4>
+  <div class="codebox">
+    <div class="codebox-head"><div class="dots"><i></i><i></i><i></i></div><span class="cb-title">02 · OpenAI 客户端流式调用</span><span class="cb-cta" data-copy>复制</span></div>
+    <div class="code-lines">
+      <div class="code-line" data-tip="base_url 指向 OpenAI 兼容端点（课程环境是 llm_client:9000/v1，公网是 integrate.api.nvidia.com/v1）。api_key 传什么都会被该网关忽略/接受，只说明协议要这个字段。" data-dp="dp-02b" data-line="1"><span class="ln">1</span><code>client = OpenAI(base_url="http://llm_client:9000/v1", api_key="I don't have one")</code></div>
+      <div class="code-line" data-tip="create 返回一个流式迭代器；不是完整响应！" data-dp="dp-02b" data-line="2"><span class="ln">2</span><code>completion = client.chat.completions.create(model=..., messages=[...], stream=True)</code></div>
+      <div class="code-line" data-tip="遍历 completion：每个 chunk 是一个对象，取 choices[0].delta.content 就是增量 token。" data-dp="dp-02b" data-line="3"><span class="ln">3</span><code>for chunk in completion:</code></div>
+      <div class="code-line" data-tip="最后一个 chunk 的 delta.content 为 None，但带 finish_reason。这里用 is not None 过滤掉它。" data-dp="dp-02b" data-line="4"><span class="ln">4</span><code>    if chunk.choices[0].delta.content is not None:</code></div>
+      <div class="code-line" data-tip="逐 token 打印。等价于前面手写的 get_stream_token，但由 SDK 帮你解析好了。" data-dp="dp-02b" data-line="5"><span class="ln">5</span><code>        print(chunk.choices[0].delta.content, end="")</code></div>
+    </div>
+    <div class="detail-panel" id="dp-02b">
+      <div class="dp-title">这一行在做什么</div>
+      <div class="dp-body">
+        <p><b>第 1 行</b>：OpenAI 客户端的 <code>base_url</code> 让它以为自己在跟 OpenAI 对话——实际上换成了课程网关或 NVIDIA 公网端点。这就是「OpenAI 兼容协议」的价值：一套 SDK，到处复用。课程里 api_key 传了个假值，因为网关替你鉴权。</p>
+        <p><b>第 2 行</b>：<code>stream=True</code> 时 <code>create()</code> 返回<strong>迭代器而非最终对象</strong>，这是流式 API 与普通 API 的明显分界。若误当成普通响应取 <code>.choices[0].message.content</code> 会拿不到东西。</p>
+        <p><b>第 4 行</b>：流式最后一条 chunk 的 delta 为空、<code>finish_reason="stop"</code>，因此用 <code>is not None</code> 跳过它，避免打印出 <code>None</code>。</p>
+        <p><b>第 3 行</b>：两处 <code>.choices</code> 判断可参考 notebook 原文先 <code>if not chunk.choices: continue</code>，防止个别推送没有 choices 字段时越界。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout c-warn" data-ic="⚠️"><span class="ct">易错点 / 面试高频坑</span>
+    <p>① <b>流式响应不能 .json()</b>——<code>stream=True</code> 后只能 <code>iter_lines()</code> / 迭代 chunk；② <b>API Key 永远不要写死在代码或日志里</b>（用环境变量 + <code>getpass</code>）；③ 模型列表是动态的，某模型可能超载或下线，遍历时务必 try/except；④ 本课程的 ChatNVIDIA 是<strong>修改分支</strong>，其 <code>._client.last_inputs</code> 这类调试属性并非公开 API，换官方版本可能不存在。</p>
+  </div>
+
+  <h4>🗂 面试问答（点击翻开）</h4>
+  <div class="qa-grid">
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge">接口</span></div>
+      <div class="qa-q">为什么聊天模型要 messages 列表，而不是一个字符串 prompt？</div>
+      <div class="qa-a">聊天接口显式建模了角色（system / user / assistant），服务端因而能做三件事：① 更严格地控制角色与参数（如限制 system 使用）；② 在底层应用自定义提示格式和推理管线优化；③ 兼容 OpenAI 等主流生态，让同一套 SDK 到处可用。对开发者而言，messages 也让「多轮上下文」的表达更自然。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge">网络</span></div>
+      <div class="qa-q">streaming 和 non-streaming 各自的适用场景？</div>
+      <div class="qa-a">非流式：服务计算完整个序列后一次性返回（响应体含完整 message 和 usage 统计），适合需要完整结果的下游任务，如把输出喂给另一个模型、做评估打分。流式：token 边生成边推送（首 token 延迟低、用户体感快），适合直接打印给用户或逐字展示推理过程。代价是流式需要自己拼装增量，且拿不到一次性的 usage。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">协议</span></div>
+      <div class="qa-q">SSE 流式响应长什么样？[DONE] 是什么？</div>
+      <div class="qa-a">SSE（Server-Sent Events）把事件按行推送：每行以 <code>data: </code> 开头、后跟 JSON，例如 <code>data: {"choices":[{"delta":{"content":"Bon"}}]}</code>；增量来自 <code>choices[0].delta.content</code>。最后一条是 <code>data: [DONE]</code>，表示生成结束。流是半开的 HTTP 长连接，客户端逐行消费即可。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge">采样</span></div>
+      <div class="qa-q">temperature 和 top_p 分别控制什么？</div>
+      <div class="qa-a">两者都是解码时的采样参数。temperature 平滑/锐化下一个 token 的概率分布：值越小越确定，越大越随机。top_p（核采样）从累计概率达到 p 的最小 token 集合里采样，同样越低越保守。典型设置：代码生成用低 temperature，创意写作用高值。二者通常不同时拉满。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">架构</span></div>
+      <div class="qa-q">什么是 In-flight Batching（在途批处理）？为什么它能提高吞吐？</div>
+      <div class="qa-a">GPU 推理是高度并行的，但逐个请求地排队会浪费算力。在途批处理让多个请求的解码流水线同时在同一个 GPU 上推进：不同请求处于生成的不同阶段，前向传播被合并成一个大 batch。即使某个请求生成了 20 个 token、另一个才 3 个，也能在一个 pass 里处理。效果是单节点吞吐大幅上升（本课程节点支持约 256 个活跃请求），延迟只略微增加。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">部署</span></div>
+      <div class="qa-q">「黑盒托管」与「自托管」如何取舍？NIM 处于什么位置？</div>
+      <div class="qa-a">黑盒托管（OpenAI 等）：开箱即用、门槛低，但存在隐私、定制能力有限、规模成本高等问题。自托管：数据不出内网、可深度定制，但需要 GPU 基础设施与部署专长。NIM 是 NVIDIA 提供的中间态：把优化好的模型封装成标准微服务，可本地部署（保留自托管的数据控制权），也提供托管端点（省去运维），API 统一为 OpenAI 兼容格式。</div>
+    </div>
+  </div>
+</section>
+<!-- ============ 03 LCEL ============ -->
+<section class="sec" id="sec-03">
+  <div class="sec-head">
+    <div class="sec-num n3">03</div>
+    <div>
+      <div class="sec-title">LangChain 表达式语言（LCEL）</div>
+      <div class="sec-en">| 管道、Runnable、隐式字典——LangChain 的积木语言</div>
+    </div>
+  </div>
+  <p class="sec-sub">LCEL 是整门课的地基。核心心智模型只有一句话：<strong>一切皆 Runnable，一个 Runnable 就是「输入 → 输出」的函数，用 | 串联成管道，数据从左到右流动。</strong>而「字典作为统一中间容器」让每个环节都能按名字取到自己要的变量。</p>
+  <div class="sec-rule"></div>
+
+  <div class="card">
+    <h4>🧭 这一节在讲什么</h4>
+    <p>你会亲手搭一条「把字符串包成字典 → 取值 → 拆词 → 转大写 → 再包成字典」的演示链，理解四种核心零件：<code>RunnableLambda</code>（函数即 Runnable）、<code>functools.partial</code>（预填参数）、<code>itemgetter</code>（从字典取值）、<strong>隐式字典映射</strong>（{键: Runnable} 自动并行）。随后用 <code>prompt | llm | parser</code> 这种一行链体验真正的 LLM 管道，并把它接进 Gradio 聊天界面。</p>
+  </div>
+
+  <h4>⌨️ 关键代码（点击每一行看解释）</h4>
+  <div class="codebox">
+    <div class="codebox-head"><div class="dots"><i></i><i></i><i></i></div><span class="cb-title">03 · 一条「字符串→字典→拆词→大写→字典」的演示链</span><span class="cb-cta" data-copy>复制</span></div>
+    <div class="code-lines">
+      <div class="code-line" data-tip="RunnableLambda 把任意函数包装成 Runnable；partial 预填了 key 参数，于是 make_dictionary(v, key='input') 变成只吃 v 的函数。" data-dp="dp-03" data-line="1"><span class="ln">1</span><code>def RInput(key='input'):</code></div>
+      <div class="code-line" data-tip="闭包：每次调用 RInput() 返回一个「把值强制包成 {key: v} 字典」的 Runnable。" data-dp="dp-03" data-line="2"><span class="ln">2</span><code>    return RunnableLambda(partial(make_dictionary, key=key))</code></div>
+      <div class="code-line" data-tip="operator.itemgetter 是 Python 标准库，langchain 直接拿它当「从字典取键」的 Runnable 用。" data-dp="dp-03" data-line="3"><span class="ln">3</span><code>from operator import itemgetter</code></div>
+      <div class="code-line" data-tip="一个字典作为 Runnable 传入管道 = 隐式 RunnableMap：对同一输入并行跑三个函数，组装成新字典。三个 lambda 互不依赖。" data-dp="dp-03" data-line="4"><span class="ln">4</span><code>    | { 'word1' : (lambda x : x.split()[0]), 'word2' : (lambda x : x.split()[1]), 'words' : (lambda x: x) }</code></div>
+      <div class="code-line" data-tip="直接放 lambda 会被隐式包成 RunnableLambda；它从拆好的字典里再取回 word1。" data-dp="dp-03" data-line="5"><span class="ln">5</span><code>    | itemgetter("word1")</code></div>
+      <div class="code-line" data-tip="对任意输入做任意变换的万能函数 Runnable。x.upper() 把 'Hello' 变成 'HELLO'。" data-dp="dp-03" data-line="6"><span class="ln">6</span><code>    | RunnableLambda(lambda x: x.upper())</code></div>
+      <div class="code-line" data-tip="ROutput 再把字符串包回 {'output': …} 字典——管道输出格式也被统一了。" data-dp="dp-03" data-line="7"><span class="ln">7</span><code>    | ROutput()</code></div>
+      <div class="code-line" data-tip="因为 RInput 做了「字符串→字典」的归一化，传字符串也能跑。invoke 返回最终值。" data-dp="dp-03" data-line="8"><span class="ln">8</span><code>up_and_down.invoke("Hello World")</code></div>
+    </div>
+    <div class="detail-panel" id="dp-03">
+      <div class="dp-title">这一行在做什么</div>
+      <div class="dp-body">
+        <p><b>第 1–2 行</b>：<code>RInput</code> 返回一个 Runnable，其职责是把任意值「归一化」成 <code>{"input": v}</code> 字典。<code>partial(make_dictionary, key=key)</code> 把 <code>key</code> 固定下来，相当于工厂函数生成定制 Runnable——这是把 Python 函数变成可复用管道零件的标准套路。</p>
+        <p><b>第 4 行</b>：LCEL 最妙的一行。字典本身就是 Runnable：它对输入同时执行三个函数，把结果按键拼成新字典。由于互不依赖，LangChain 可以并行执行（真正并行需要异步环境）。<code>'words': lambda x: x</code> 就是「原样传递」，等价于 <code>RunnablePassthrough()</code>。</p>
+        <p><b>第 5 行</b>：<code>itemgetter("word1")</code> 是「从字典里取一个键」的简写 Runnable——几乎每节代码都会用到它，必须熟练。</p>
+        <p><b>第 7 行</b>：最后再包成字典，保证「任意输入进、规范字典出」。<strong>约定优于实现</strong>：整个课程都靠「字典 + 命名键」传递状态，后面运行状态链直接建立在它之上。</p>
+      </div>
+    </div>
+  </div>
+
+  <h4>🎬 运行动画：数据如何穿过这条管道</h4>
+  <div class="anim" id="anim-03">
+    <div class="anim-head"><span class="playico">🎬</span> up_and_down.invoke("Hello World") 的完整旅程</div>
+    <div class="anim-stage" id="stage-03" style="height:320px">
+      <div class="node" data-node="n_a" style="left:10%;top:24%"><span class="nt">输入</span><span class="nd">"Hello World"</span></div>
+      <div class="node" data-node="n_in" style="left:32%;top:24%"><span class="nt">RInput 包字典</span><span class="nd">—</span></div>
+      <div class="node" data-node="n_get1" style="left:56%;top:24%"><span class="nt">itemgetter("input")</span><span class="nd">—</span></div>
+      <div class="node" data-node="n_map" style="left:82%;top:24%"><span class="nt">隐式字典（并行）</span><span class="nd">—</span></div>
+      <div class="node small" data-node="n_w1" style="left:72%;top:58%"><span class="nt">word1</span><span class="nd">"Hello"</span></div>
+      <div class="node small" data-node="n_w2" style="left:86%;top:58%"><span class="nt">word2</span><span class="nd">"World"</span></div>
+      <div class="node small" data-node="n_w3" style="left:97%;top:58%"><span class="nt">words</span><span class="nd">原样</span></div>
+      <div class="node" data-node="n_get2" style="left:70%;top:84%"><span class="nt">取回 word1</span><span class="nd">—</span></div>
+      <div class="node" data-node="n_up" style="left:44%;top:84%"><span class="nt">转大写</span><span class="nd">—</span></div>
+      <div class="node" data-node="n_out" style="left:18%;top:84%"><span class="nt">ROutput 包字典</span><span class="nd">—</span></div>
+    </div>
+    <div class="anim-controls"></div>
+    <div class="anim-caption"><span class="cap-i"></span><span class="cap-t"></span></div>
+    <div class="anim-note">圆点 = 当前值。重点看每个节点后「值的形状」如何变化：字符串 → 字典 → 字符串 → 字典（并行拆词）→ 字符串 → 字典。</div>
+  </div>
+  <script>
+  ANIM_DEFS['anim-03'] = {
+    stage:'stage-03',
+    edges:[['n_a','n_in'],['n_in','n_get1'],['n_get1','n_map'],['n_map','n_w1'],['n_map','n_w2'],['n_map','n_w3'],['n_w1','n_get2'],['n_get2','n_up'],['n_up','n_out']],
+    start:{on:['n_a'], off:['n_in','n_get1','n_map','n_w1','n_w2','n_w3','n_get2','n_up','n_out']},
+    steps:[
+      {capt:"调用 up_and_down.invoke('Hello World')：字符串从管道左端进入。管道本身就是一个 Runnable（RunnableSequence），由 | 连接而成。", on:['n_a']},
+      {move:'n_in', on:['n_in'], text:{'#stage-03 [data-node=n_in] .nd':'{"input": "Hello World"}'}, capt:"RInput 用 partial 预填了 key，把字符串包成字典。同时 RPrint(\"A:\") 打印了当前值（打印后原样返回，不改变数据）。"},
+      {move:'n_get1', on:['n_get1'], off:['n_in'], text:{'#stage-03 [data-node=n_get1] .nd':'"Hello World" ✓ 取回'}, capt:"itemgetter('input') 从字典里取出键对应的值，字符串重新回到管道。打印 B: 字典。"},
+      {move:'n_map', on:['n_map'], off:['n_get1'], text:{'#stage-03 [data-node=n_map] .nd':'三个函数，同一输入'}, capt:"遇到隐式字典 Runnable：LangChain 把它编译成一个「并行执行体」。三个 lambda 各自拿到同样的 'Hello World'。"},
+      {move:'n_w1', on:['n_w1'], off:['n_map'], capt:"word1 = split()[0] = 'Hello'。三个分支互不依赖，可以同时算。"},
+      {move:'n_w2', on:['n_w2'], off:['n_w1'], capt:"word2 = 'World'。"},
+      {move:'n_w3', on:['n_w3'], off:['n_w2'], capt:"words = 原样 = 'Hello World'（等价 RunnablePassthrough）。现在字典是 {'word1':'Hello','word2':'World','words':'Hello World'}。"},
+      {move:'n_get2', on:['n_get2'], off:['n_w3'], text:{'#stage-03 [data-node=n_get2] .nd':'"Hello" ✓'}, capt:"打印 D: 字典后，itemgetter('word1') 取出 'Hello'。"},
+      {move:'n_up', on:['n_up'], off:['n_get2'], text:{'#stage-03 [data-node=n_up] .nd':'"HELLO" ✓'}, capt:"RunnableLambda(lambda x: x.upper()) 把字符串转大写（打印 E、F）。"},
+      {move:'n_out', on:['n_out'], off:['n_up'], text:{'#stage-03 [data-node=n_out] .nd':'{"output": "HELLO"}'}, capt:"ROutput 再把字符串包成字典。最终 invoke 返回 {'output': 'HELLO'}——输入输出都被归一化为字典格式。", final:true}
+    ]
+  };
+  </script>
+
+  <h4>⌨️ 一行 LLM 链：prompt | llm | parser</h4>
+  <div class="codebox">
+    <div class="codebox-head"><div class="dots"><i></i><i></i><i></i></div><span class="cb-title">03 · 最经典的 LLM 管道与零样本分类</span><span class="cb-cta" data-copy>复制</span></div>
+    <div class="code-lines">
+      <div class="code-line" data-tip="ChatPromptTemplate.from_messages 把 ('system', …) 和 ('user', '{input}') 声明为模板；{input} 是占位符，invoke 时填。" data-dp="dp-03b" data-line="1"><span class="ln">1</span><code>prompt = ChatPromptTemplate.from_messages([("system", "Only respond in rhymes"), ("user", "{input}")])</code></div>
+      <div class="code-line" data-tip="一条链：模板填好变量 → LLM 生成 → 解析器把 AIMessage 剥成纯字符串。三步合一个 Runnable。" data-dp="dp-03b" data-line="2"><span class="ln">2</span><code>rhyme_chain = prompt | chat_llm | StrOutputParser()</code></div>
+      <div class="code-line" data-tip="invoke 接受字典 {input: …}（模板需要）。返回的是一段纯字符串。" data-dp="dp-03b" data-line="3"><span class="ln">3</span><code>print(rhyme_chain.invoke({"input": "Tell me about birds!"}))</code></div>
+      <div class="code-line" data-tip="零样本分类：system 里给出可选项，用两次 few-shot 示例锁定格式，最后只取输出的第一个词作为类别。" data-dp="dp-03b" data-line="4"><span class="ln">4</span><code>return zsc_chain.invoke({"input": input, "options": options}).split()[0]</code></div>
+    </div>
+    <div class="detail-panel" id="dp-03b">
+      <div class="dp-title">这一行在做什么</div>
+      <div class="dp-body">
+        <p><b>第 1–3 行</b>：这是全课程出现频率最高的一行代码。<code>ChatPromptTemplate</code> 负责把「角色 + 模板」编译成消息；<code>|</code> 依次把模板输出喂给 LLM、LLM 的 <code>AIMessage</code> 喂给 <code>StrOutputParser</code>；最终 <code>invoke</code> 返回字符串。注意 <code>invoke</code> 的入参必须是模板要的键（这里是 <code>input</code>）。</p>
+        <p><b>第 4 行</b>：零样本分类 = 让模型在固定选项中选一个词。用「system 声明规则 + user/assistant few-shot 示例」把输出锁死成单词，<code>.split()[0]</code> 拿到第一个词就是类别。这种「格式约束 + 轻量解析」的思路是内部推理的基石——比让模型自由发挥再解析 JSON 稳定得多。</p>
+        <p><b>关于 streaming</b>：Gradio 的 <code>rhyme_chat_stream</code> 是生成器，内部 <code>for token in rhyme_chain.stream({...})</code> 逐个拿到 token 并 <code>yield buffer</code>——「返回累计文本」而不是「每次只返回新 token」，这样界面每次刷新整条消息，滚动更平滑。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout c-warn" data-ic="⚠️"><span class="ct">易错点 / 面试高频坑</span>
+    <p>① <b>手动字典映射会「丢键」</b>：<code>{"topic": zsc_chain}</code> 这种写法只保留 topic，输入里的 input/options 会消失；要保留必须用 <code>RunnableAssign</code> 或把需要的键全列出来（下一节展开）；② <b>print() 不能直接插进管道</b>——它吞掉输入，必须用「打印后返回」的 Runnable；③ <code>invoke</code> 传入的字典缺模板所需键会抛 <code>KeyError</code>，报错信息往往不直观，排查时先检查键名；④ Lambda 捕获循环变量有坑，需要时用 <code>partial</code> 或默认参数。</p>
+  </div>
+
+  <h4>🗂 面试问答（点击翻开）</h4>
+  <div class="qa-grid">
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">核心</span></div>
+      <div class="qa-q">LCEL 的 | 运算符到底做了什么？</div>
+      <div class="qa-a">a | b 构造一个 <code>RunnableSequence</code>：先运行 a，把结果作为 b 的输入。序列本身仍是 Runnable，因此可以继续 | 连接，也可以在任何需要 Runnable 的地方使用（invoke / stream / batch / ainvoke 都继承）。它把「函数组合」从回调地狱提升为一等公民的表达式。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">核心</span></div>
+      <div class="qa-q">什么是「隐式字典 Runnable」？和 RunnableAssign 有什么不同？</div>
+      <div class="qa-a">字典 {key: runnable} 会被自动包装成 <code>RunnableMap</code>：对同一输入并行运行每个值，组装成新字典返回。关键区别：RunnableMap 的输出<strong>只包含列出的键</strong>，输入里的其他键会被丢弃；<code>RunnableAssign</code> 则在保留输入字典的基础上<strong>追加</strong>新键——这就是「运行状态链」能累积状态的原因。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">核心</span></div>
+      <div class="qa-q">RunnableLambda、RunnablePassthrough、itemgetter 分别适合什么场景？</div>
+      <div class="qa-a">RunnableLambda：把任意 Python 函数包装成 Runnable，最通用。RunnablePassthrough：原样返回输入（常用于「占位/直通」和 assign 组合，如 <code>RunnablePassthrough.assign(...)</code>）。itemgetter：从字典里取指定键——本质上是一个专门的 lambda，但写法更简洁、语义更清晰。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">核心</span></div>
+      <div class="qa-q">StrOutputParser 解决了什么问题？</div>
+      <div class="qa-a">聊天模型（ChatNVIDIA / ChatOpenAI）返回的是 <code>AIMessage</code> 对象，不是字符串。StrOutputParser 从消息里提取 <code>.content</code> 并作为纯字符串输出，让后续组件（打印、字典、另一条 prompt）能直接消费文本。没有它，你得到的将是 "content='...' additional_kwargs={}" 这样的对象字符串。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">并发</span></div>
+      <div class="qa-q">invoke、stream、batch、ainvoke 有什么区别？</div>
+      <div class="qa-a">invoke：同步运行一次，返回完整结果。stream：返回迭代器，逐个产出增量（LLM 是 token，其他 Runnable 是一次产出）。batch：并行执行一批输入。ainvoke / astream / abatch：对应异步版本，用于 async/await 环境（如 FastAPI 内部）。一个 Runnable 一旦用 | 组装好，这几种调用方式全部自动可用。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">实践</span></div>
+      <div class="qa-q">为什么全课程都用「字典」作为链的中间格式？</div>
+      <div class="qa-a">三个理由：① 字典允许<strong>按名字引用变量</strong>，链的可读性和可组合性大幅提升；② ChatPromptTemplate 原生接受字典——模板需要哪些键一目了然；③ 状态累积天然是「往字典里加键」，正好支撑后面的运行状态链。课程中「强制字典化」的 RInput/ROutput 工具正是为锁定这个约定而设计的。</div>
+    </div>
+  </div>
+</section>
+<!-- ============ 04 运行状态链 ============ -->
+<section class="sec" id="sec-04">
+  <div class="sec-head">
+    <div class="sec-num n4">04</div>
+    <div>
+      <div class="sec-title">运行状态链（Running State Chain）</div>
+      <div class="sec-en">状态字典 + RunnableAssign + Pydantic 知识库</div>
+    </div>
+  </div>
+  <p class="sec-sub">上一节用字典传递变量，但手动映射会<strong>丢掉没列出的键</strong>。这一节给出正式解法：<strong>运行状态链</strong>——一个持续累积的「状态字典」贯穿全程，分支链只负责「读状态 → 产结果 → 用 RunnableAssign 写回状态」。再用 Pydantic 定义结构化知识库，让 LLM 以 JSON 形式做槽位填充，实现对话管理。</p>
+  <div class="sec-rule"></div>
+
+  <div class="card">
+    <h4>🧭 这一节在讲什么</h4>
+    <p>先看信息丢失问题（<code>{"topic": zsc_chain}</code> 会丢弃 input），再用 <code>RunnableAssign</code> 解决；然后介绍运行状态链的抽象：状态字典 = 类的属性，分支链 = 类的方法，invoke = 按序调用方法。接着引入 <strong>Pydantic BaseModel</strong> 定义知识库结构，<code>PydanticOutputParser</code> 自动生成格式指令，<code>RExtract</code> 封装「提示 + 结构化输出」；最后演示三轮对话中知识库如何持续更新，并用 <code>get_flight_info</code> 展示「检索函数即硬门控」的思路。</p>
+  </div>
+
+  <h4>⌨️ 关键代码（点击每一行看解释）</h4>
+  <div class="codebox">
+    <div class="codebox-head"><div class="dots"><i></i><i></i><i></i></div><span class="cb-title">04 · Pydantic 知识库 + RExtract 提取器</span><span class="cb-cta" data-copy>复制</span></div>
+    <div class="code-lines">
+      <div class="code-line" data-tip="Pydantic BaseModel 定义「知识库的槽位结构」。Field 的 description 会被 PydanticOutputParser 读去生成给 LLM 的格式说明。" data-dp="dp-04" data-line="1"><span class="ln">1</span><code>class KnowledgeBase(BaseModel):</code></div>
+      <div class="code-line" data-tip="每个字段 = 一个槽位：默认值 + 一句话说明。说明写得好，LLM 才知道该往这里填什么。" data-dp="dp-04" data-line="2"><span class="ln">2</span><code>    firstname: str = Field('unknown', description="Chatting user's first name, unknown if unknown")</code></div>
+      <div class="code-line" data-tip="解析器能根据 Pydantic 类自动生成格式指令（one-shot JSON 示例），这是「结构化提示」的自动化来源。" data-dp="dp-04" data-line="3"><span class="ln">3</span><code>parser = PydanticOutputParser(pydantic_object=pydantic_class)</code></div>
+      <div class="code-line" data-tip="把格式指令注入输入字典：指令作为 {format_instructions} 出现在 prompt 里。这是 RunnableAssign 的第一个应用。" data-dp="dp-04" data-line="4"><span class="ln">4</span><code>instruct_merge = RunnableAssign({'format_instructions': lambda x: parser.get_format_instructions()})</code></div>
+      <div class="code-line" data-tip="with_structured_output：让 LLM 端到端返回结构化对象（内部走 JSON 模式/工具调用），比「先字符串再解析」稳得多。这是现代的推荐写法。" data-dp="dp-04" data-line="5"><span class="ln">5</span><code>return instruct_merge | prompt | llm.with_structured_output(pydantic_class)</code></div>
+      <div class="code-line" data-tip="注意 prompt 里把旧知识库 know_base 和新消息 input 都放进去——这是「累积更新」的关键。" data-dp="dp-04" data-line="6"><span class="ln">6</span><code>## parser_prompt 包含 {format_instructions} {know_base} {input} 三个占位符</code></div>
+      <div class="code-line" data-tip="RunnableAssign：保留 state 里所有已有键，只追加 know_base。这行就是「运行状态链」的心脏。" data-dp="dp-04" data-line="7"><span class="ln">7</span><code>info_update = RunnableAssign({'know_base': extractor})</code></div>
+      <div class="code-line" data-tip="把输出重新赋回 state，下一轮继续喂给提取器——一个显式的 while 式迭代。" data-dp="dp-04" data-line="8"><span class="ln">8</span><code>state = info_update.invoke(state)</code></div>
+    </div>
+    <div class="detail-panel" id="dp-04">
+      <div class="dp-title">这一行在做什么</div>
+      <div class="dp-body">
+        <p><b>第 1–2 行</b>：知识库 = 一组「槽位」。Pydantic 的 <code>Field(默认值, description=…)</code> 给了槽位类型、默认值和语义。描述字段很重要：它既帮人阅读，也（经解析器）帮 LLM 理解该填什么。</p>
+        <p><b>第 3–4 行</b>：<code>PydanticOutputParser</code> 是「格式指令生成器」：根据 Pydantic 类自动产出单样本 JSON 示例。旧版方案是「LLM 吐字符串 → 算法清洗 → 解析器校验」；<code>instruct_merge</code> 用 RunnableAssign 把指令塞进输入字典，prompt 模板里的 <code>{format_instructions}</code> 就有值了。</p>
+        <p><b>第 5 行</b>：<code>with_structured_output(pydantic_class)</code> 是现代推荐：让模型直接以目标类结构输出（底层通常走 JSON 模式或工具调用），省去「先生成文本再祈祷它能被解析」。课程注释里保留了旧方案的代码，面试时能讲清两者的演进会很加分。</p>
+        <p><b>第 7–8 行</b>：<code>info_update</code> 是一个「读状态、产出新知识库并写回状态」的整体。<code>state = info_update.invoke(state)</code> 每调用一次，知识库就被新输入刷新一次——这是运行状态链最标准的形态。</p>
+      </div>
+    </div>
+  </div>
+
+  <h4>🎬 运行动画：三轮对话里知识库如何累积</h4>
+  <div class="anim" id="anim-04">
+    <div class="anim-head"><span class="playico">🎬</span> Carmen 对话：运行状态链的迭代更新</div>
+    <div class="anim-stage" id="stage-04" style="height:320px">
+      <div class="node" data-node="n_msg" style="left:14%;top:30%"><span class="nt">💬 用户消息</span><span class="nd">（等待…）</span></div>
+      <div class="node" data-node="n_ext" style="left:42%;top:30%"><span class="nt">🧬 RExtract 提取器</span><span class="nd">LLM 槽位填充</span></div>
+      <div class="node" data-node="n_state" style="left:76%;top:30%"><span class="nt">📋 运行状态 know_base</span><span class="nd">（初始空）</span></div>
+      <div class="node" data-node="n_loop" style="left:50%;top:74%"><span class="nt">↺ 下一轮：新消息 + 旧知识库 → 更新知识库</span><span class="nd">RunnableAssign 写回 state</span></div>
+    </div>
+    <div class="anim-controls"></div>
+    <div class="anim-caption"><span class="cap-i"></span><span class="cap-t"></span></div>
+    <div class="anim-note">每轮 = 一次 info_update.invoke(state)：旧知识库 + 新消息一起进提取器，产出的新知识库经 RunnableAssign 写回 state。</div>
+  </div>
+  <script>
+  ANIM_DEFS['anim-04'] = {
+    stage:'stage-04',
+    edges:[['n_msg','n_ext'],['n_ext','n_state'],['n_state','n_loop'],['n_loop','n_ext']],
+    start:{on:['n_state'], off:['n_msg','n_ext','n_loop']},
+    steps:[
+      {capt:"初始化 state = {'know_base': KnowledgeBase()}：五个槽位全部是默认值（unknown / 空）。这就是「运行状态」——一个随对话演化的字典。", on:['n_state']},
+      {text:{'#stage-04 [data-node=n_msg] .nd':'"My name is Carmen Sandiego! Guess where I am!"'}, move:'n_msg', on:['n_msg'], off:['n_state'], capt:"第一轮。用户说出自己的名字。state 被补上 input 字段。"},
+      {move:'n_ext', on:['n_ext'], off:['n_msg'], capt:"提取器收到 {know_base: 旧知识库, input: 新消息, format_instructions: JSON 格式说明}。旧知识库也被拼进 prompt——这是累积的来源。"},
+      {move:'n_state', on:['n_state'], off:['n_ext'], text:{'#stage-04 [data-node=n_state] .nd':'firstname=Carmen · 其余 unknown'}, capt:"LLM 输出结构化 JSON，RunnableAssign 写回 state['know_base']。firstname 被填上，location 仍未知。"},
+      {move:'n_loop', on:['n_loop'], off:['n_state'], capt:"第二轮循环开始：把「新知识库 + 下一条消息」重新喂给提取器。"},
+      {text:{'#stage-04 [data-node=n_msg] .nd':'"I\'m in a place considered the birthplace of Jazz."'}, move:'n_msg', on:['n_msg'], off:['n_loop'], capt:"用户给出线索：爵士乐发源地。"},
+      {move:'n_ext', on:['n_ext'], off:['n_msg'], capt:"提取器结合旧知识库（知道名字）与当前线索做推理。"},
+      {move:'n_state', on:['n_state'], off:['n_ext'], text:{'#stage-04 [data-node=n_state] .nd':'firstname=Carmen · location=New Orleans · summary 更新'}, capt:"知识库更新：location 被推断为 New Orleans，summary 记录对话脉络。模型不需要记住对话——它维护一份结构化记忆。"},
+      {text:{'#stage-04 [data-node=n_msg] .nd':'"Yeah, I\'m in New Orleans... How did you know?"'}, move:'n_msg', on:['n_msg'], off:['n_state'], capt:"第三轮，用户确认。运行状态链继续迭代……"},
+      {move:'n_state', on:['n_state'], capt:"三轮之后，状态字典里已经沉淀了姓名、地点、对话摘要等结构化信息。这就是知识库型对话管理：状态累积 + 槽位填充。", final:true}
+    ]
+  };
+  </script>
+
+  <div class="callout c-intv" data-ic="🎯"><span class="ct">面试要点：运行状态链 = 类的函数式变体</span>
+    <p>课程给出了一个非常精妙的类比：把运行状态链想象成一个 Python 类——链是类的壳，运行状态是属性（随时可读），分支链是方法（按需取用属性），invoke 是 __call__（按顺序跑方法）。面试被问到「如何做对话管理」，这就是最值得讲的答案：<strong>与其让模型在上下文里慢慢遗忘，不如显式维护一份结构化状态，每轮用强指令模型更新它</strong>。</p>
+  </div>
+
+  <h4>🗂 面试问答（点击翻开）</h4>
+  <div class="qa-grid">
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">核心</span></div>
+      <div class="qa-q">运行状态链强制了哪三个属性？</div>
+      <div class="qa-a">① 「运行状态」是一个包含系统所有关心变量的字典；② 「分支」是能拉取运行状态并将其降级为一个响应的链；③ 分支只能在 <code>RunnableAssign</code> 作用域内运行，分支的输入来自运行状态。三条约束保证了「状态可追踪、分支无副作用、输出回写状态」。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">核心</span></div>
+      <div class="qa-q">为什么要用 RunnableAssign 而不是手动字典映射？</div>
+      <div class="qa-a">手动字典映射（{key: runnable}）的<strong>输出只包含列出的键</strong>，输入里的其他键全部丢失；RunnableAssign 在保留输入字典所有键的基础上<strong>追加或覆盖</strong>指定键。运行状态链要求状态在链里持续传播、逐步累积，只有 RunnableAssign 能满足。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">概念</span></div>
+      <div class="qa-q">Pydantic 在 LangChain 里的角色是什么？Field 的 description 有什么用？</div>
+      <div class="qa-a">Pydantic 提供<strong>结构化数据模型与校验</strong>。它定义「知识库长什么样」（哪些字段、什么类型、默认值），LangChain 的 PydanticOutputParser 和 with_structured_output 都依赖它。Field 的 description 会被解析器转成给 LLM 的格式说明——写清楚 description，LLM 才知道槽位语义，提取质量直接受益。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">演进</span></div>
+      <div class="qa-q">PydanticOutputParser 的旧方案和 with_structured_output 有什么差别？</div>
+      <div class="qa-a">旧方案：把格式指令塞进 prompt → LLM 生成文本 → 算法尽力清洗（补花括号、去转义）→ Pydantic 解析校验。优点是不依赖模型能力，缺点是清洗逻辑脆弱、容易失败。新方案：<code>with_structured_output</code> 让模型在「JSON 模式 / 工具调用」下直接产出目标结构，从源头保证格式正确。对指令跟随能力弱的模型，旧方案仍有兜底价值。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">风险</span></div>
+      <div class="qa-q">槽位填充（slot filling）有哪些固有失败模式？如何缓解？</div>
+      <div class="qa-a">失败模式：模型幻觉（填了原文没有的信息）、字段语义漂移（summary 越积越长、冗余）、JSON 格式出错、对需要「记忆并更新」的字段把握不稳。缓解：① 用指令跟随强的模型；② prompt 里明确「只使用输入中的信息」「不要冗余」；③ 格式指令 + 结构化输出；④ 解析失败时优雅回退（重试 / 保留旧状态）；⑤ 必要时用确定性规则校验关键字段。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">安全</span></div>
+      <div class="qa-q">为什么说 get_flight_info 这种检索函数是「硬门控」？</div>
+      <div class="qa-a">函数接口要求精确的键（first_name / last_name / confirmation），键不全就直接断言/返回未命中提示——这就把「敏感信息能否被讨论」的控制权从 LLM 手里收回到确定性代码里。即使 LLM 被诱导去问或编造航班信息，检索函数也不会吐出任何记录之外的数据。这正是 RAG 里「工具即护栏」的思想：把访问权限编进接口，而不是指望模型自觉。</div>
+    </div>
+  </div>
+</section>
+<!-- ============ 05 大文档 ============ -->
+<section class="sec" id="sec-05">
+  <div class="sec-head">
+    <div class="sec-num n5">05</div>
+    <div>
+      <div class="sec-title">大文档处理（Working with Large Documents）</div>
+      <div class="sec-en">分块（Chunking）+ 渐进式精炼（Refinement）</div>
+    </div>
+  </div>
+  <p class="sec-sub">「把整篇论文塞进上下文」是不可行的：长上下文下模型的指令跟随会迅速瓦解，成本也高。这一节给出两条处理路径：先用<strong>文档加载器</strong>把 PDF 变成 <code>Document</code> 对象，再用<strong>分块</strong>切成能独立推理的小块，最后用<strong>精炼循环</strong>把一堆块渐进式地压成一份运行摘要。</p>
+  <div class="sec-rule"></div>
+
+  <div class="card">
+    <h4>🧭 这一节在讲什么</h4>
+    <p>关键决策点：<strong>我们无法「一次性推理」大文档，只能「分而治之」。</strong>本节先用 <code>ArxivLoader</code> 加载论文（拿到 page_content + metadata），说明 metadata 虽小却不可全信；然后用 <code>RecursiveCharacterTextSplitter</code> 按自然断点切块（chunk_size / chunk_overlap / separators 三个参数）；最后实现 <code>DocumentSummaryBase</code> + 精炼循环：每块进来，把「旧运行摘要 + 新块」一起交给 LLM 更新知识库——信息从块流向 running_summary，同时用 main_ideas / loose_ends 做稳定化瓶颈。</p>
+  </div>
+
+  <h4>⌨️ 关键代码（点击每一行看解释）</h4>
+  <div class="codebox">
+    <div class="codebox-head"><div class="dots"><i></i><i></i><i></i></div><span class="cb-title">05 · 加载 + 分块</span><span class="cb-cta" data-copy>复制</span></div>
+    <div class="code-lines">
+      <div class="code-line" data-tip="ArxivLoader 直接从 arXiv 按查询（论文 ID 或关键字）拉取，返回 Document 列表；每个 Document 有 page_content（正文）和 metadata（标题/摘要/作者等）。" data-dp="dp-05" data-line="1"><span class="ln">1</span><code>documents = ArxivLoader(query="2404.16130").load()  ## GraphRAG 论文</code></div>
+      <div class="code-line" data-tip="三个参数一起决定块的样子：chunk_size=1200 目标块大小；chunk_overlap=100 相邻块共享 100 字符，避免语义在断点处被截断；separators 决定优先按哪个分隔符切。" data-dp="dp-05" data-line="2"><span class="ln">2</span><code>text_splitter = RecursiveCharacterTextSplitter(chunk_size=1200, chunk_overlap=100,</code></div>
+      <div class="code-line" data-tip="分隔符从「长」到「短」排优先级：优先段落、其次换行、再句子、逗号、空格，最后兜底按字符。" data-dp="dp-05" data-line="3"><span class="ln">3</span><code>    separators=["\n\n", "\n", ".", ";", ",", " ", ""])</code></div>
+      <div class="code-line" data-tip="split_documents 接受 Document 列表并返回切分后的 Document 块（保留 metadata）。只切文本用 split_text。" data-dp="dp-05" data-line="4"><span class="ln">4</span><code>docs_split = text_splitter.split_documents(documents)</code></div>
+    </div>
+    <div class="detail-panel" id="dp-05">
+      <div class="dp-title">这一行在做什么</div>
+      <div class="dp-body">
+        <p><b>第 1 行</b>：加载器返回的每个 <code>Document</code> 有两部分——<code>page_content</code> 是正文文本，<code>metadata</code> 是元数据（标题、摘要、作者、发布时间）。metadata 很轻，但「摘要≠全文」：真正的答案常常只存在于正文深处。</p>
+        <p><b>第 2–3 行</b>：RecursiveCharacterTextSplitter 是「递归 + 贪心」：优先用 \n\n（段落）切，切出的块还太大就降到 \n，再不行降到句子、逗号、空格，最后按字符硬切。目标是「尽量让块在自然断点断开」。</p>
+        <p><b>chunk_overlap 的作用</b>：相邻块共享 100 字符，让跨越切分边界的上下文（比如一句话的前半在上一块、后半在下一块）不被彻底拆散——检索时能召回「语义完整」的片段。</p>
+        <p><b>第 4 行</b>：返回的还是 Document 列表，metadata 原样保留。块太多时可以用字母占比过滤掉「纯数字/代码」块（课程注释里的 include_doc）。</p>
+      </div>
+    </div>
+  </div>
+
+  <h4>🎬 运行动画：切块 → 渐进式精炼</h4>
+  <div class="anim" id="anim-05">
+    <div class="anim-head"><span class="playico">🎬</span> 一篇论文如何变成一份运行摘要</div>
+    <div class="anim-stage" id="stage-05" style="height:330px">
+      <div class="node" data-node="n_doc" style="left:9%;top:18%"><span class="nt">📄 长论文</span><span class="nd">几万字符，远超上下文</span></div>
+      <div class="node" data-node="n_split" style="left:31%;top:18%"><span class="nt">✂️ 分块器</span><span class="nd">chunk_size=1200 · overlap=100</span></div>
+      <div class="node small" data-node="n_c1" style="left:55%;top:16%"><span class="nt">块1</span><span class="nd">1200字符</span></div>
+      <div class="node small" data-node="n_c2" style="left:68%;top:16%"><span class="nt">块2</span><span class="nd">1200字符</span></div>
+      <div class="node small" data-node="n_c3" style="left:81%;top:16%"><span class="nt">块3</span><span class="nd">…</span></div>
+      <div class="node small" data-node="n_c4" style="left:93%;top:16%"><span class="nt">块N</span><span class="nd">…</span></div>
+      <div class="node" data-node="n_sum" style="left:30%;top:72%"><span class="nt">🧠 精炼摘要器</span><span class="nd">RExtract + DocumentSummaryBase</span></div>
+      <div class="node" data-node="n_state" style="left:72%;top:72%"><span class="nt">📋 running_summary</span><span class="nd">（初始为空）</span></div>
+    </div>
+    <div class="anim-controls"></div>
+    <div class="anim-caption"><span class="cap-i"></span><span class="cap-t"></span></div>
+    <div class="anim-note">信息流动方向：块 →（旧摘要+新块）→ 摘要器 → 更新 running_summary → 下一轮。摘要器永远只看到「当前块 + 旧摘要」，不会重读全文。</div>
+  </div>
+  <script>
+  ANIM_DEFS['anim-05'] = {
+    stage:'stage-05',
+    edges:[['n_doc','n_split'],['n_split','n_c1'],['n_split','n_c2'],['n_split','n_c3'],['n_split','n_c4'],['n_c1','n_sum'],['n_c2','n_sum'],['n_c3','n_sum'],['n_c4','n_sum'],['n_sum','n_state'],['n_state','n_sum']],
+    start:{on:['n_doc'], off:['n_split','n_c1','n_c2','n_c3','n_c4','n_sum','n_state']},
+    steps:[
+      {capt:"加载一篇文章，page_content 可能长达数万字符。直接整篇塞给模型 = document stuffing：指令跟随会崩，成本还高。", on:['n_doc']},
+      {move:'n_split', on:['n_split'], capt:"RecursiveCharacterTextSplitter 按分隔符优先级（段落→换行→句子→逗号→空格）贪心切分，目标是 ~1200 字符一块。"},
+      {move:'n_c1', on:['n_c1'], off:['n_split'], capt:"得到块 1。相邻块之间共享 100 字符（overlap），让被切到边界上的语义还能被召回。"},
+      {move:'n_c2', on:['n_c2'], off:['n_c1'], capt:"块 2……块与块之间可能有重复（overlap 造成），也可能有语义断崖（切断了句子/公式/表格）。"},
+      {move:'n_c3', on:['n_c3'], off:['n_c2'], capt:"块 3……注意：字符级分块是「朴素方案」，块本身可能没头没尾，单看没有意义——这是它的固有局限。"},
+      {move:'n_c4', on:['n_c4'], off:['n_c3'], capt:"总共得到 N 个块。现在的问题变成：如何让 LLM「看完全部块」而不爆上下文？"},
+      {move:'n_sum', on:['n_sum'], off:['n_c4'], capt:"精炼（Refine）登场：把块 1 交给摘要器，产出 DocumentSummaryBase（running_summary / main_ideas / loose_ends）。"},
+      {move:'n_state', on:['n_state'], off:['n_sum'], text:{'#stage-05 [data-node=n_state] .nd':'…块1的摘要已累积'}, capt:"running_summary 里记下第 1 块的要点。摘要器每轮只吃「旧摘要 + 一个新块」。"},
+      {move:'n_sum', on:['n_sum'], off:['n_state'], capt:"第二轮：把「块 2 + 旧摘要」一起喂给摘要器。提示词要求 Do not override, only update——只增不改，防止摘要漂移。"},
+      {move:'n_sum', on:['n_sum'], capt:"信息从块流向 (loose_ends / main_ideas) 再流向 running_summary。main_ideas 与 loose_ends 充当「稳定化瓶颈」，避免运行摘要每轮剧烈变化。", final:true}
+    ]
+  };
+  </script>
+
+  <div class="callout c-warn" data-ic="⚠️"><span class="ct">易错点 / 面试高频坑</span>
+    <p>① <b>分块不是免费的</b>：每个块一次 LLM 调用，成本与块数线性增长；块切得差会永久污染摘要（信息损失逐轮累积，无法挽回）；② <b>metadata 不可全信</b>——arXiv 的标题/摘要可靠，但任意 PDF 的 metadata 可能缺失或错误；③ 数值密集的块（表格、代码）对检索/摘要都是噪音，可用「字母占比」过滤；④ 精炼摘要的失败模式是「首因效应」：开头块权重过高，后面的新信息可能被忽略。</p>
+  </div>
+
+  <h4>🗂 面试问答（点击翻开）</h4>
+  <div class="qa-grid">
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">概念</span></div>
+      <div class="qa-q">什么是 document stuffing？它有哪些问题？</div>
+      <div class="qa-a">Document Stuffing 是把整篇文档的文本直接塞进提示词让模型回答。问题：① 长上下文下模型的指令跟随和注意力会退化（所谓 lost in the middle）；② token 成本随文档长度线性上涨；③ 超出上下文窗口直接报错。因此需要分块 + 检索，只在必要时注入相关片段。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">核心</span></div>
+      <div class="qa-q">RecursiveCharacterTextSplitter 的切分算法是怎样的？chunk_overlap 为何存在？</div>
+      <div class="qa-a">算法是递归贪心：按 separators 列表的顺序（\n\n → \n → . → ; → , → 空格 → 字符）尝试把文本切到不超过 chunk_size；某级分隔符切出的块仍超长，就用下一级继续切。overlap 让相邻块共享一段尾巴，使「跨切分边界的上下文」仍能被完整召回——检索时如果一块只截了半句话，召回质量会明显下降。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">实践</span></div>
+      <div class="qa-q">chunk_size 和 overlap 应该怎么选？</div>
+      <div class="qa-a">取决于：① 模型的上下文窗口和嵌入模型的 token 上限（超长会被截断）；② 检索粒度——块太小丢失上下文、块太大检索噪音多、top-k 里塞满无关信息；③ 内容类型——代码/表格适合更小的块。通用做法：以「语义完整 + 足够上下文」为原则（几百到 1000+ 字符），用检索评估指标（后面 08 节）做 A/B 验证，而不是拍脑袋。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">对比</span></div>
+      <div class="qa-q">Stuff / Refine / Map-Reduce 三种文档摘要链怎么选？</div>
+      <div class="qa-a">Stuff：全部塞进一次调用——最快最省钱，只适合短文档。Map-Reduce：先并行总结每块（Map），再把摘要合并成最终摘要（Reduce）——适合可并行的大文档，但合并轮可能丢失细节。Refine：按顺序逐块更新运行摘要——信息渐进累积、可保留细节，但调用次数多、速度慢、有顺序偏差。本课程实现的正是 Refine 的变体。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">设计</span></div>
+      <div class="qa-q">为什么 DocumentSummaryBase 要设 running_summary / main_ideas / loose_ends 三个字段？</div>
+      <div class="qa-a">running_summary 是「不断更新但绝不推翻」的主线记忆；main_ideas（最多 3 条）记录最重要的信息；loose_ends（最多 3 条）记下尚未解决的开放问题。后两者充当<strong>稳定化瓶颈</strong>：如果每轮都让 LLM 直接重写 summary，它极易剧烈漂移；先经过「要点 + 悬而未决」两个中间表示，摘要的更新就更平滑、更可控。这是把「LLM 的不可预测性」约束在结构里。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">扩展</span></div>
+      <div class="qa-q">这种「渐进式精炼」还能推广到什么场景？</div>
+      <div class="qa-a">本质是「用固定结构 + 增量更新，把任意长数据流压缩成结构化记忆」，因此可推广到：① 数据聚合（把原始块转成连贯摘要）；② 分类与子主题分析（把洞察归入类别并跟踪新主题）；③ 合并为密集信息块（提炼 + 保留直接引文）。再进一步就是领域知识图谱——用层级结构组织文档知识，让对话模型可以遍历访问。</div>
+    </div>
+  </div>
+</section>
+<!-- ============ 06 嵌入 ============ -->
+<section class="sec" id="sec-06">
+  <div class="sec-head">
+    <div class="sec-num n6">06</div>
+    <div>
+      <div class="sec-title">嵌入模型与语义推理（Embedding Models）</div>
+      <div class="sec-en">把文本变成向量，用距离比较语义</div>
+    </div>
+  </div>
+  <p class="sec-sub">上一节的分块解决了「文档太大」，这一节解决「找到相关的块」：用<strong>嵌入模型</strong>把文本映射到向量空间，让「语义相近」变成「向量距离近」。重点理解 <strong>双编码器（bi-encoder）</strong>的 query / passage 两条路径，以及它们如何支撑大规模检索。</p>
+  <div class="sec-rule"></div>
+
+  <div class="card">
+    <h4>🧭 这一节在讲什么</h4>
+    <p>从词嵌入讲到句子/文档嵌入：嵌入是神经网络中间层的「语义坐标」。课程使用 <code>NVIDIAEmbeddings(model="nvidia/nv-embed-v1")</code>——一个双编码器模型：<code>embed_query</code> 走「查询路径」编码短问题，<code>embed_documents</code> 走「文档路径」批量编码长段落。两者把查询与候选文档投影到<strong>同一向量空间</strong>，再用余弦相似度配对。最后用一个「把短问题扩写成长文档再比较」的实验，说明双编码器即使面对格式差异仍能对齐。</p>
+  </div>
+
+  <h4>⌨️ 关键代码（点击每一行看解释）</h4>
+  <div class="codebox">
+    <div class="codebox-head"><div class="dots"><i></i><i></i><i></i></div><span class="cb-title">06 · 编码 + 相似度矩阵</span><span class="cb-cta" data-copy>复制</span></div>
+    <div class="code-lines">
+      <div class="code-line" data-tip="embed_query：逐条编码「查询」——短、类问题。每次一个，返回一维向量列表。" data-dp="dp-06" data-line="1"><span class="ln">1</span><code>q_embeddings = [embedder.embed_query(query) for query in queries]</code></div>
+      <div class="code-line" data-tip="embed_documents：批量编码「文档」——长、类回答。一次调用处理一整批（服务端可做批处理优化）。" data-dp="dp-06" data-line="2"><span class="ln">2</span><code>d_embeddings = embedder.embed_documents(documents)</code></div>
+      <div class="code-line" data-tip="余弦相似度：向量归一化后算内积，范围 [-1,1]，衡量「方向是否一致」而非「长度是否相等」。" data-dp="dp-06" data-line="3"><span class="ln">3</span><code>cross_similarity_matrix = cosine_similarity(np.array(emb1), np.array(emb2))</code></div>
+      <div class="code-line" data-tip="矩阵第 (i,j) 个元素 = 查询 i 与文档 j 的相似度。颜色越深越相似，是「语义配对」的可视化。" data-dp="dp-06" data-line="4"><span class="ln">4</span><code>plt.imshow(cross_similarity_matrix, cmap='Greens', interpolation='nearest')</code></div>
+    </div>
+    <div class="detail-panel" id="dp-06">
+      <div class="dp-title">这一行在做什么</div>
+      <div class="dp-body">
+        <p><b>第 1–2 行</b>：这是「双编码器」的两种入口。它们走模型的不同路径（query 与 passage 编码器），但输出都在同一向量空间——这就是为什么查询和文档可以直接比较。实际使用中：文档通常在<strong>预处理阶段</strong>批量编码并入库，查询则在<strong>请求到来时</strong>动态编码。</p>
+        <p><b>第 3 行</b>：余弦相似度把两个向量先归一化再点乘，得到「角度相似度」。相比原始点积，它不受向量长度（文本长度）干扰，是检索领域最常用的相似度之一。</p>
+        <p><b>第 4 行</b>：画出 query×document 的交叉相似度矩阵。理想的检索结果应该是「每个查询都有且只有一个文档被强烈激活」——矩阵里就是一行里出现一个深色格子。</p>
+      </div>
+    </div>
+  </div>
+
+  <h4>🎬 运行动画：查询与文档如何「对上号」</h4>
+  <div class="anim" id="anim-06">
+    <div class="anim-head"><span class="playico">🎬</span> 双编码器把查询和文档投影到同一空间</div>
+    <div class="anim-stage" id="stage-06" style="height:360px">
+      <div class="node small" data-node="n_q1" style="left:13%;top:10%"><span class="nt">❓ 意大利有什么美食？</span></div>
+      <div class="node small" data-node="n_q2" style="left:13%;top:30%"><span class="nt">❓ 生活有什么意义？</span></div>
+      <div class="node small" data-node="n_q3" style="left:13%;top:50%"><span class="nt">❓ 落基山天气如何？</span></div>
+      <div class="node small" data-node="n_d1" style="left:13%;top:74%"><span class="nt">📄 意大利以面食披萨闻名…</span></div>
+      <div class="node small" data-node="n_d2" style="left:13%;top:90%"><span class="nt">📄 人生的意义因人而异…</span></div>
+      <div class="node" data-node="n_eq" style="left:40%;top:24%"><span class="nt">🧮 Query 编码器</span><span class="nd">embed_query · 短文本</span></div>
+      <div class="node" data-node="n_ed" style="left:40%;top:72%"><span class="nt">🧮 Passage 编码器</span><span class="nd">embed_documents · 长段落</span></div>
+      <div class="node" data-node="n_space" style="left:68%;top:48%"><span class="nt">🌌 共享向量空间</span><span class="nd">高维 → 2D 示意</span></div>
+      <div class="node" data-node="n_mat" style="left:91%;top:48%"><span class="nt">📊 相似度矩阵</span><span class="nd">对角线高亮</span></div>
+    </div>
+    <div class="anim-controls"></div>
+    <div class="anim-caption"><span class="cap-i"></span><span class="cap-t"></span></div>
+    <div class="anim-note">两条编码路径（query / passage）是同一个模型的两个分支，输出进入同一个空间。语义越近，向量距离越近。</div>
+  </div>
+  <script>
+  ANIM_DEFS['anim-06'] = {
+    stage:'stage-06',
+    edges:[['n_q1','n_eq'],['n_q2','n_eq'],['n_q3','n_eq'],['n_eq','n_space'],['n_d1','n_ed'],['n_d2','n_ed'],['n_ed','n_space'],['n_space','n_mat']],
+    start:{on:['n_q1','n_q2','n_q3','n_d1','n_d2'], off:['n_eq','n_ed','n_space','n_mat']},
+    steps:[
+      {capt:"左侧是 3 个查询（短、类问题）和 2 个文档（长、类回答）。直觉上：意大利↔披萨、意义↔人生、落基山↔天气。模型如何做到？", on:['n_q1','n_q2','n_q3','n_d1','n_d2']},
+      {move:'n_q1', on:['n_eq'], off:['n_q1','n_q2','n_q3','n_d1','n_d2'], capt:"embed_query 把查询逐条编码——短文本走 Query 编码器路径。"},
+      {move:'n_eq', on:['n_eq'], capt:"三个查询全部过 Query 编码器，各得一个向量。查询路径专门为「问题式短文本」优化。"},
+      {move:'n_space', on:['n_space'], off:['n_eq'], capt:"向量被送入共享空间（这里压成 2D 示意）。在真实高维空间里，「语义相近」≈「距离近」。"},
+      {move:'n_ed', on:['n_ed'], off:['n_space'], capt:"文档走另一条路：embed_documents 批量编码长段落，过 Passage 编码器。"},
+      {move:'n_space', on:['n_space'], off:['n_ed'], capt:"文档向量也进入同一空间。双编码器的训练目标就是让「匹配的查询-文档对」在空间里靠拢。"},
+      {move:'n_mat', on:['n_mat'], off:['n_space'], capt:"算交叉相似度矩阵：每个格子 = 一个查询和一个文档的余弦相似度。"},
+      {capt:"结果：意大利↔披萨 配对成功（深色），其余格子接近 0——模型准确地「理解」了语义对应，而不是靠字面重合。", on:['n_mat'], final:true}
+    ]
+  };
+  </script>
+
+  <div class="callout c-intv" data-ic="🎯"><span class="ct">面试加分：双编码器 vs 交叉编码器</span>
+    <p>课程明说「查询路径和文档路径可能显著不同」——这就是 bi-encoder 的本质：两条独立编码分支。面试常问对比：<strong>bi-encoder</strong> 把 query 和 doc 分开编码、可以预计算 doc 向量，检索时只有 query 需要现算，适合大规模召回；<strong>cross-encoder</strong> 把 query+doc 拼接后一起过模型，能建模细粒度交互、精度更高，但每个候选都要现算、无法预计算，只适合对少量候选精排。<b>先 bi 粗召回、再 cross 精排</b>是工业界的标准双段式检索。</p>
+  </div>
+
+  <h4>🗂 面试问答（点击翻开）</h4>
+  <div class="qa-grid">
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">概念</span></div>
+      <div class="qa-q">什么是嵌入（Embedding）？为什么语义相近的文本向量距离近？</div>
+      <div class="qa-a">嵌入是把词/句/文档映射为高维向量的表示，它来自神经网络中间层。训练时模型被要求用这些向量完成目标任务（分类、检索、生成），为了表现好，它被迫把「语义相近」压缩到「向量相近」——这是优化过程的副产品，也是它们被称为「语义丰富嵌入」的原因。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">概念</span></div>
+      <div class="qa-q">双编码器（Bi-Encoder）和交叉编码器（Cross-Encoder）有什么区别？</div>
+      <div class="qa-a">Bi-Encoder：query 和 document 分别独立编码成向量，相似度 = 向量距离。优点：文档向量可离线批量预计算，检索时开销极小，可扩展到大语料；缺点：query 与 doc 的交互是「后置」的，细节对齐能力有限。Cross-Encoder：把 query+doc 拼接成一个序列一起过模型，输出直接是相似度分数。优点：细粒度交互、精度高；缺点：每个候选都要完整前向计算，无法预计算，只能在小候选集上做精排。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">核心</span></div>
+      <div class="qa-q">为什么嵌入模型要有 query 和 passage 两条编码路径？</div>
+      <div class="qa-a">查询是短、口语化、类问题的；文档是长、正式、类回答的。同一个编码器对这两种形态的文本分布不同。双编码器用两条路径分别适应形态，再通过对比学习（正例 = 匹配的 query-passage 对）让两条路径的输出在共享空间里对齐。这样即使输入格式偏差很大（比如把查询扩写成长故事），匹配关系依然能保持。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge">数学</span></div>
+      <div class="qa-q">余弦相似度和点积有什么区别？检索为什么常用余弦相似度？</div>
+      <div class="qa-a">点积 = 各分量相乘求和，结果受向量长度影响；余弦相似度先归一化再点积，只衡量「方向」。检索场景里我们关心「语义是否一致」而非「文本长度是否相近」，所以余弦相似度更合适。不过在向量数据库里，若嵌入已按单位范数归一化，点积与余弦完全等价，且实现更快。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">模型</span></div>
+      <div class="qa-q">嵌入模型和大语言模型（LLM）有什么本质区别？</div>
+      <div class="qa-a">架构与目标不同：嵌入模型通常是编码器架构，双向注意力，输出是句级向量（或取 [CLS]/池化），训练目标是「表示相似性」；LLM 是解码器架构，单向因果注意力，输出是下一个 token 的概率分布，训练目标是「生成」。用途也因此不同：嵌入用于检索/相似度/聚类，LLM 用于生成/推理。二者在 RAG 里正好互补：嵌入负责「找」，LLM 负责「答」。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">工程</span></div>
+      <div class="qa-q">嵌入模型有上下文限制吗？长文档嵌入时会怎样？</div>
+      <div class="qa-a">有。嵌入模型（如 nv-embed-v1）的 token 上限通常远小于 LLM（课程里约 2048 token）。超出上限会按截断策略处理（如 truncate='END' 从尾部截断）。这就是为什么 RAG 之前要先分块——保证每个块都能被嵌入模型完整编码。截断会让块尾部信息丢失，所以分块大小设计必须同时考虑嵌入模型的上下文上限。</div>
+    </div>
+  </div>
+</section>
+<!-- ============ 07 RAG ============ -->
+<section class="sec" id="sec-07">
+  <div class="sec-head">
+    <div class="sec-num n7">07</div>
+    <div>
+      <div class="sec-title">向量存储与 RAG</div>
+      <div class="sec-en">FAISS 索引 + 检索器 + 生成：把检索装进链里</div>
+    </div>
+  </div>
+  <p class="sec-sub">前几节的工具在这里汇流：<strong>RAG = 先用向量存储把「相关片段」找出来，再把「问题 + 片段」一起交给 LLM 生成。</strong>这一节你会把 FAISS 向量存储包装成检索器，用 LCEL 组装出可流式的完整 RAG 链，并实现「对话记忆向量化」和「多文档索引合并」。</p>
+  <div class="sec-rule"></div>
+
+  <div class="card">
+    <h4>🧭 这一节在讲什么</h4>
+    <p>先拿一段「蓝色小熊 Beras」的对话演示：<code>FAISS.from_texts</code> 一步完成嵌入+入库，<code>as_retriever()</code> 把它变成能响应查询的 Runnable。然后组装始终启用的 RAG 链：<code>{'context': retriever | long_reorder | docs2str, 'question': …}</code>。接着用 <code>RunnableAssign</code> + <code>save_memory_and_get_output</code> 把每次问答写回向量存储，形成「对话记忆」。最后练习把多篇论文的向量存储 <code>merge_from</code> 合并成一个大索引，并学会保存 / 加载索引。</p>
+  </div>
+
+  <h4>⌨️ 关键代码（点击每一行看解释）</h4>
+  <div class="codebox">
+    <div class="codebox-head"><div class="dots"><i></i><i></i><i></i></div><span class="cb-title">07 · 检索器 + 完整 RAG 链</span><span class="cb-cta" data-copy>复制</span></div>
+    <div class="code-lines">
+      <div class="code-line" data-tip="from_texts：一次调用 = 逐条嵌入 + 构建 FAISS 索引 + 存入原文。embedding= 参数传入嵌入模型实例。" data-dp="dp-07" data-line="1"><span class="ln">1</span><code>convstore = FAISS.from_texts(conversation, embedding=embedder)</code></div>
+      <div class="code-line" data-tip="as_retriever() 把向量存储包装成「检索器」——一个 Runnable，输入查询字符串，输出相关的 Document 列表。" data-dp="dp-07" data-line="2"><span class="ln">2</span><code>retriever = convstore.as_retriever()</code></div>
+      <div class="code-line" data-tip="隐式字典并行：context 走「检索→重排→拼字符串」管线，question 用 lambda 直通。两个键最终都喂给提示词。" data-dp="dp-07" data-line="3"><span class="ln">3</span><code>    { 'context': convstore.as_retriever() | long_reorder | docs2str, 'question': (lambda x: x) }</code></div>
+      <div class="code-line" data-tip="提示词要求「只用上下文回答」——这是把模型约束在检索结果上的关键提示工程。" data-dp="dp-07" data-line="4"><span class="ln">4</span><code>    | context_prompt   ## "Answer the question using only the context..."</code></div>
+      <div class="code-line" data-tip="LLM 依据「上下文+问题」生成，最后剥成字符串。至此，一条最简 RAG 链只有 5 行。" data-dp="dp-07" data-line="5"><span class="ln">5</span><code>    | instruct_llm | StrOutputParser()</code></div>
+    </div>
+    <div class="detail-panel" id="dp-07">
+      <div class="dp-title">这一行在做什么</div>
+      <div class="dp-body">
+        <p><b>第 1 行</b>：<code>FAISS.from_texts</code> 是「零配置入门」：你给一批字符串和嵌入器，它自动完成嵌入、建索引、存原文。FAISS（Facebook AI Similarity Search）是本地的高效向量索引库。</p>
+        <p><b>第 2 行</b>：<code>as_retriever()</code> 是关键的「身份转换」：把存储对象转成 Runnable，从此可以 <code>invoke</code> / 直接放进 <code>|</code> 管道——向量存储因此能无缝接入 LCEL 生态。</p>
+        <p><b>第 3 行</b>：字典的两个键并行计算：<code>context</code> 走完整检索管线，<code>question</code> 直通原始问题。<code>long_reorder</code>（LongContextReorder）把检索结果里的长文档挪到上下文中间以对抗「lost in the middle」；<code>docs2str</code> 把 Document 列表拼成带引用标记的字符串。</p>
+        <p><b>第 4–5 行</b>：提示词里「Answer the question using only the context」是 RAG 的「护栏声明」，让模型不被自身预训练知识带偏。整条链仍然只是 Runnable，invoke / stream 照常可用。</p>
+      </div>
+    </div>
+  </div>
+
+  <h4>🎬 运行动画：RAG 全链路（索引 → 检索 → 生成 → 记忆）</h4>
+  <div class="anim" id="anim-07">
+    <div class="anim-head"><span class="playico">🎬</span> 从文档入库到回答问题，数据经过哪些环节</div>
+    <div class="anim-stage" id="stage-07" style="height:400px">
+      <div class="node" data-node="n_docs" style="left:6%;top:12%"><span class="nt">📚 文档 / 对话</span><span class="nd">原始文本</span></div>
+      <div class="node" data-node="n_chunk" style="left:20%;top:12%"><span class="nt">✂️ 分块</span><span class="nd">chunk 处理</span></div>
+      <div class="node" data-node="n_emb" style="left:34%;top:12%"><span class="nt">🧮 嵌入</span><span class="nd">向量化</span></div>
+      <div class="node" data-node="n_store" style="left:50%;top:12%"><span class="nt">🗄 向量存储</span><span class="nd">FAISS 索引</span></div>
+      <div class="node" data-node="n_q" style="left:6%;top:56%"><span class="nt">💬 用户问题</span><span class="nd">query</span></div>
+      <div class="node" data-node="n_qemb" style="left:20%;top:56%"><span class="nt">🧮 查询嵌入</span><span class="nd">embed_query</span></div>
+      <div class="node" data-node="n_retr" style="left:38%;top:56%"><span class="nt">🔍 相似度检索</span><span class="nd">top-k</span></div>
+      <div class="node" data-node="n_reord" style="left:54%;top:56%"><span class="nt">🔀 重排</span><span class="nd">LongContextReorder</span></div>
+      <div class="node" data-node="n_str" style="left:70%;top:56%"><span class="nt">📝 docs2str</span><span class="nd">拼成上下文</span></div>
+      <div class="node" data-node="n_prompt" style="left:86%;top:56%"><span class="nt">📜 提示词</span><span class="nd">上下文+问题</span></div>
+      <div class="node" data-node="n_llm" style="left:50%;top:86%"><span class="nt">🤖 LLM 生成</span><span class="nd">依据上下文作答</span></div>
+      <div class="node" data-node="n_ans" style="left:72%;top:86%"><span class="nt">✅ 答案</span><span class="nd">流式输出</span></div>
+    </div>
+    <div class="anim-controls"></div>
+    <div class="anim-caption"><span class="cap-i"></span><span class="cap-t"></span></div>
+    <div class="anim-note">上半行是「离线索引」：文档 → 块 → 向量 → 入库；下半行是「在线查询」：问题 → 查询向量 → 检索 → 重排 → 拼上下文 → 生成。两条路径在向量存储处汇合。</div>
+  </div>
+  <script>
+  ANIM_DEFS['anim-07'] = {
+    stage:'stage-07',
+    edges:[['n_docs','n_chunk'],['n_chunk','n_emb'],['n_emb','n_store'],['n_q','n_qemb'],['n_qemb','n_store'],['n_store','n_retr'],['n_retr','n_reord'],['n_reord','n_str'],['n_str','n_prompt'],['n_q','n_prompt'],['n_prompt','n_llm'],['n_llm','n_ans'],['n_ans','n_store']],
+    start:{on:['n_docs','n_q'], off:['n_chunk','n_emb','n_store','n_qemb','n_retr','n_reord','n_str','n_prompt','n_llm','n_ans']},
+    steps:[
+      {capt:"RAG 分两条路径。先看「离线索引」：手头有一批文档或对话记录，它们是要被检索的知识来源。", on:['n_docs','n_q']},
+      {move:'n_chunk', on:['n_chunk'], off:['n_docs'], capt:"先分块：把长文本切成可嵌入、可独立检索的片段（上一节的成果）。"},
+      {move:'n_emb', on:['n_emb'], off:['n_chunk'], capt:"每个块用嵌入模型编码成向量——embed_documents 批量完成。"},
+      {move:'n_store', on:['n_store'], off:['n_emb'], capt:"向量连同原文一起存入 FAISS：索引就绪。这一步通常离线、批量执行一次，之后只增不改。"},
+      {move:'n_qemb', on:['n_qemb'], off:['n_store','n_q'], capt:"现在用户提问。查询走另一条路径：embed_query 实时编码成查询向量。"},
+      {move:'n_store', on:['n_store'], off:['n_qemb'], capt:"查询向量进入向量存储，与库中所有文档向量做相似度比较。"},
+      {move:'n_retr', on:['n_retr'], off:['n_store'], capt:"向量存储返回最相似的 top-k 个块——这就是「召回」。FAISS 用 IndexFlatL2 暴力精确搜索（或近似索引加速）。"},
+      {move:'n_reord', on:['n_reord'], off:['n_retr'], capt:"LongContextReorder 把长文档挪到上下文中间、关键短文档放头尾——缓解 LLM 的「lost in the middle」问题。"},
+      {move:'n_str', on:['n_str'], off:['n_reord'], capt:"docs2str 把 Document 块拼成一段带引用标记的上下文文本（如 [Quote from …]），LLM 可以直接读。"},
+      {move:'n_prompt', on:['n_prompt'], off:['n_str'], capt:"提示词 = 检索到的上下文 + 用户问题。Prompt 里明确「只用上下文回答」。"},
+      {move:'n_llm', on:['n_llm'], off:['n_prompt'], capt:"LLM 基于注入的上下文生成答案——这是「增强生成」的落地。"},
+      {move:'n_ans', on:['n_ans'], off:['n_llm'], capt:"答案流式返回给用户。RAG 的价值：模型不必「记住」这些文档，检索保证答案来自最新、最相关的资料。"},
+      {move:'n_store', on:['n_store'], off:['n_ans'], capt:"（对话记忆版本）save_memory_and_get_output 把这次「User said… / Agent said…」写回向量存储——下一轮提问时，历史问答也会被检索进来作为上下文。", final:true}
+    ]
+  };
+  </script>
+
+  <h4>⌨️ 进阶：合并多文档索引 + 保存/加载</h4>
+  <div class="codebox">
+    <div class="codebox-head"><div class="dots"><i></i><i></i><i></i></div><span class="cb-title">07 · 空索引合并 + 持久化</span><span class="cb-cta" data-copy>复制</span></div>
+    <div class="code-lines">
+      <div class="code-line" data-tip="手动构造一个空 FAISS：IndexFlatL2 是精确 L2 距离索引，InMemoryDocstore 保存原文，index_to_docstore_id 建立向量↔原文映射。" data-dp="dp-07b" data-line="1"><span class="ln">1</span><code>return FAISS(embedding_function=embedder, index=IndexFlatL2(embed_dims), docstore=InMemoryDocstore(), index_to_docstore_id={}, normalize_L2=False)</code></div>
+      <div class="code-line" data-tip="merge_from 把另一个向量存储并入当前索引；逐个合并后得到一个大索引。注意 merge_from 会优化掉被合并的 store。" data-dp="dp-07b" data-line="2"><span class="ln">2</span><code>    agg_vstore.merge_from(vstore)</code></div>
+      <div class="code-line" data-tip="保存到本地目录；之后用 tar 压缩成 tgz。" data-dp="dp-07b" data-line="3"><span class="ln">3</span><code>docstore.save_local("docstore_index")</code></div>
+      <div class="code-line" data-tip="加载索引。allow_dangerous_deserialization=True 是危险开关：pickle 反序列化可能执行任意代码，只应加载自己信任的文件！" data-dp="dp-07b" data-line="4"><span class="ln">4</span><code>new_db = FAISS.load_local("docstore_index", embedder, allow_dangerous_deserialization=True)</code></div>
+      <div class="code-line" data-tip="加载后直接按相似度搜索，验证索引可用。" data-dp="dp-07b" data-line="5"><span class="ln">5</span><code>docs = new_db.similarity_search("Testing the index")</code></div>
+    </div>
+    <div class="detail-panel" id="dp-07b">
+      <div class="dp-title">这一行在做什么</div>
+      <div class="dp-body">
+        <p><b>第 1 行</b>：<code>default_FAISS()</code> 用四个部件拼出一个空索引：<code>IndexFlatL2</code>（暴力精确的 L2 距离索引，数据量大时可换 IVF/HNSW 近似索引加速）、<code>InMemoryDocstore</code>（存原始文本）、映射表（向量 id ↔ 文档 id）。</p>
+        <p><b>第 2 行</b>：<code>merge_from</code> 把多个向量存储合并进一个空索引，就能对「多篇论文」统一检索。课程注释提醒：merge_from 会优化掉被合并的 store，所以不要在合并后继续用原 store。</p>
+        <p><b>第 3–4 行</b>：<code>save_local</code> 把索引写到本地，<code>load_local</code> 读回。<code>allow_dangerous_deserialization</code> 是安全开关——FAISS 内部用 pickle 序列化，反序列化不受信文件等于执行任意代码。面试里被问「有没有反序列化攻击」时，这个参数是最好的引子。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout c-warn" data-ic="⚠️"><span class="ct">易错点 / 面试高频坑</span>
+    <p>① <b>检索不是万能的</b>：召回结果可能「单独看毫无意义」（如只截到半句话），课程明确提醒要预见这类陷阱；② <b>对话记忆检索会误召回</b>：向量存储按语义相似度召回历史，可能把「用户上一句问的无关话题」也带进来——需要 prompt 区分；③ <b>索引版本与嵌入模型绑定</b>：换嵌入模型后旧索引要重建；④ <b>merge_from 副作用</b>：被合并的 store 会被优化掉。</p>
+  </div>
+
+  <h4>🗂 面试问答（点击翻开）</h4>
+  <div class="qa-grid">
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">核心</span></div>
+      <div class="qa-q">为什么需要 RAG？它解决 LLM 的什么根本问题？</div>
+      <div class="qa-a">LLM 的知识在训练时固化：不知道私有数据、不知道最新数据、会「一本正经地胡说」（幻觉）。RAG 在生成前先把相关文档检索出来注入上下文，让模型「只基于你给的材料回答」。好处：① 知识可更新（改索引即可）；② 可溯源（引用来源）；③ 比微调便宜得多；④ 减少幻觉。代价是检索质量直接决定答案质量。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">核心</span></div>
+      <div class="qa-q">IndexFlatL2 和 IVF / HNSW 这类近似索引有什么区别？</div>
+      <div class="qa-a">IndexFlatL2 是暴力精确搜索：和库中每个向量算距离，结果最准，但复杂度 O(N)，数据量大就慢。IVF 用聚类把向量分组，先找候选簇再在簇内精确搜——快很多，但可能漏掉最优解。HNSW 是图式近似索引，用多层跳表图导航，召回率/速度/内存的平衡好，是工业界主流。面试要点：<strong>精确检索 vs 近似检索（ANN）的取舍 = 召回率 vs 延迟</strong>。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">核心</span></div>
+      <div class="qa-q">LongContextReorder 解决什么问题？为什么长文档要往中间放？</div>
+      <div class="qa-a">研究表明 LLM 对长上下文的注意力并不均匀：开头和结尾的内容利用得好，中间的内容容易被「遗忘」（lost in the middle）。LongContextReorder 把检索结果里最重要的短文档排到首尾、把较长文档挪到中间，让模型更可能关注关键信息。这也是「提示词顺序影响效果」的经典例证。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">记忆</span></div>
+      <div class="qa-q">用向量存储做「对话记忆」有什么优点和风险？</div>
+      <div class="qa-a">优点：不用 LLM 做槽位填充也能保留对话上下文；检索只取相关片段，防止上下文无限膨胀；实现简单。风险：① 召回可能不相关（用户随口一句也被检索进来）；② 记忆不是精确的（检索是「语义近似」而非「忠实回放」）；③ 需要维护「写入时机」（何时把问答写进 store）。课程评价：对非结构化对话是显著改进，但并非万无一失。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">安全</span></div>
+      <div class="qa-q">FAISS.load_local 的 allow_dangerous_deserialization 参数意味着什么？</div>
+      <div class="qa-a">FAISS 索引用 pickle 序列化保存。pickle 反序列化可以执行任意代码——一个被篡改的索引文件就能在加载时植入恶意逻辑。所以新版本要求显式确认「我信任这个文件」，才允许反序列化。生产环境只应加载来源可信、有完整性校验的索引；这也是一道经典的安全面试题（反序列化攻击）。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">工程</span></div>
+      <div class="qa-q">「离线索引」和「在线查询」两条路径为什么要分开设计？</div>
+      <div class="qa-a">因为成本差异巨大：文档嵌入是批量、可离线、可预计算的（几百上千条一起跑也没关系），而查询嵌入必须在请求时刻实时算（用户还在等）。分离后：索引端可复用、可增量更新、可做批量优化；查询端只做「一个向量 + 一次近似搜索」，延迟可控。这也是向量数据库（如 Milvus、Qdrant）存在的意义——把索引和查询规模化托管。</div>
+    </div>
+  </div>
+</section>
+<!-- ============ 08 RAG评估 ============ -->
+<section class="sec" id="sec-08">
+  <div class="sec-head">
+    <div class="sec-num n8">08</div>
+    <div>
+      <div class="sec-title">RAG 评估</div>
+      <div class="sec-en">LLM-as-a-Judge：用合成数据量化你的流水线</div>
+    </div>
+  </div>
+  <p class="sec-sub">课程最后一个 notebook。你不直接上「参考答案」，而是让<strong>另一个 LLM 当裁判</strong>：先由 LLM 从文档池里采样生成合成问答对（当作基准答案），再让 RAG 链回答同样的问题，最后由评判 LLM 打分比较——把「回答得好不好」变成可聚合的数字指标。这就是 <strong>LLM-as-a-Judge</strong>。</p>
+  <div class="sec-rule"></div>
+
+  <div class="card">
+    <h4>🧭 这一节在讲什么</h4>
+    <p>开场先讲发布前评估的三阶段：典型用途检查 → 边界情况检查 → 渐进式发布。然后实现一个简化的<strong>成对评估器</strong>：① 从文档索引里随机采样两个片段；② 让 LLM 根据这两段生成一个「问题 + 答案」对（基准）；③ 用 RAG 链回答同一问题；④ 用评判 LLM 比较 RAG 答案与基准答案，输出 <code>[1]</code>（不如基准）或 <code>[2]</code>（不差于基准）；⑤ 聚合出 preference score。最后浏览风格评估、基准答案评估、检索/增强评估、轨迹评估等进阶方案。</p>
+  </div>
+
+  <h4>⌨️ 关键代码（点击每一行看解释）</h4>
+  <div class="codebox">
+    <div class="codebox-head"><div class="dots"><i></i><i></i><i></i></div><span class="cb-title">08 · 合成问答对生成</span><span class="cb-cta" data-copy>复制</span></div>
+    <div class="code-lines">
+      <div class="code-line" data-tip="加载之前保存的聚合索引。docstore._dict 是内部字段，这里取出全部 chunk 作为「文档池」。" data-dp="dp-08" data-line="1"><span class="ln">1</span><code>docs = list(docstore.docstore._dict.values())</code></div>
+      <div class="code-line" data-tip="random.sample：从文档池随机取两段作为合成数据的「素材」。每个问题用两段文档，考验跨文档推理。" data-dp="dp-08" data-line="2"><span class="ln">2</span><code>    doc1, doc2 = random.sample(docs, 2)</code></div>
+      <div class="code-line" data-tip="simple_prompt | llm：一个极简「系统提示词 + 输入」链。系统消息要求按「Question:\n\nAnswer:」格式生成，这是后续能解析的前提。" data-dp="dp-08" data-line="3"><span class="ln">3</span><code>    qa_pair = (simple_prompt | llm).invoke({'system': sys_msg, 'input': usr_msg})</code></div>
+      <div class="code-line" data-tip="用 split('\n\n') 把输出切成问题和答案两部分——基准答案（ground truth）诞生。字符串解析很脆弱，但对这个格式约定够了。" data-dp="dp-08" data-line="4"><span class="ln">4</span><code>    synth_questions += [qa_pair.split('\n\n')[0]]; synth_answers += [qa_pair.split('\n\n')[1]]</code></div>
+    </div>
+    <div class="detail-panel" id="dp-08">
+      <div class="dp-title">这一行在做什么</div>
+      <div class="dp-body">
+        <p><b>第 1 行</b>：<code>FAISS.load_local</code> 读回上节保存的索引。<code>docstore._dict.values()</code> 直接摸进内部字典取原文——不是规范 API，但演示环境里够用；生产上应通过检索器访问。</p>
+        <p><b>第 2–3 行</b>：合成数据的核心思想——<strong>我们缺「标准答案」，就让 LLM 自己造</strong>。两段随机文档 + 一段严格的格式指令，LLM 生成一个值得问的「问题 + 答案」对。这就是评估集的来源：不需要人工标注。</p>
+        <p><b>第 4 行</b>：<code>split('\n\n')</code> 依赖提示词里的格式约定。如果 LLM 不听话输出别的结构，这一行就会崩或切错——<strong>评估管线的格式约束是第一脆弱点</strong>，面试可以主动提这一点。</p>
+      </div>
+    </div>
+  </div>
+
+  <h4>🎬 运行动画：LLM-as-a-Judge 成对评估</h4>
+  <div class="anim" id="anim-08">
+    <div class="anim-head"><span class="playico">🎬</span> 从文档池采样到聚合出 preference score</div>
+    <div class="anim-stage" id="stage-08" style="height:360px">
+      <div class="node" data-node="n_pool" style="left:8%;top:12%"><span class="nt">📚 文档池</span><span class="nd">聚合索引</span></div>
+      <div class="node" data-node="n_samp" style="left:30%;top:12%"><span class="nt">🎲 随机采样</span><span class="nd">取 2 段文档</span></div>
+      <div class="node" data-node="n_synth" style="left:56%;top:12%"><span class="nt">🤖 合成 QA 生成</span><span class="nd">simple_prompt | llm</span></div>
+      <div class="node" data-node="n_sq" style="left:8%;top:50%"><span class="nt">💬 合成问题</span><span class="nd">Question</span></div>
+      <div class="node" data-node="n_sa" style="left:30%;top:50%"><span class="nt">🎯 基准答案</span><span class="nd">ground truth</span></div>
+      <div class="node" data-node="n_rag" style="left:56%;top:50%"><span class="nt">🔍 RAG 链回答</span><span class="nd">待评估对象</span></div>
+      <div class="node" data-node="n_trio" style="left:20%;top:88%"><span class="nt">📋 三元组</span><span class="nd">问题+两答案</span></div>
+      <div class="node" data-node="n_judge" style="left:46%;top:88%"><span class="nt">⚖️ 评判 LLM</span><span class="nd">[1] 或 [2]</span></div>
+      <div class="node" data-node="n_score" style="left:74%;top:88%"><span class="nt">📊 preference score</span><span class="nd">聚合比例</span></div>
+    </div>
+    <div class="anim-controls"></div>
+    <div class="anim-caption"><span class="cap-i"></span><span class="cap-t"></span></div>
+    <div class="anim-note">核心逻辑：<strong>用 LLM 生成标准答案（无需人工标注），再用 LLM 当裁判打分。</strong>裁判眼中「新答案 ≥ 基准答案」的比例，就是这条 RAG 链的质量分数。</div>
+  </div>
+  <script>
+  ANIM_DEFS['anim-08'] = {
+    stage:'stage-08',
+    edges:[['n_pool','n_samp'],['n_samp','n_synth'],['n_synth','n_sq'],['n_synth','n_sa'],['n_sq','n_rag'],['n_sq','n_trio'],['n_sa','n_trio'],['n_rag','n_trio'],['n_trio','n_judge'],['n_judge','n_score']],
+    start:{on:['n_pool'], off:['n_samp','n_synth','n_sq','n_sa','n_rag','n_trio','n_judge','n_score']},
+    steps:[
+      {capt:"评估的第一步：从文档池（上节保存的聚合索引）出发。没有人工标注，数据来自文档本身。"},
+      {move:'n_samp', on:['n_samp'], off:['n_pool'], capt:"随机采样两段文档——它们将作为合成问题的素材。"},
+      {move:'n_synth', on:['n_synth'], off:['n_samp'], capt:"两段文档交给 LLM：按固定格式生成一个「问题 + 答案」对。"},
+      {move:'n_sq', on:['n_sq'], off:['n_synth'], capt:"输出被 split 成合成问题与合成答案两部分。"},
+      {move:'n_sa', on:['n_sa'], off:['n_sq'], capt:"合成答案被视为基准正确答案（ground truth）——虽然也是 LLM 造的，但它的答案就来自这两段文档，可信。"},
+      {move:'n_rag', on:['n_rag'], off:['n_sa'], capt:"同一个合成问题丢给待评估的 RAG 链，得到 RAG 自己的回答。"},
+      {move:'n_trio', on:['n_trio'], off:['n_rag'], capt:"问题、基准答案、RAG 答案拼成「三元组」，交给裁判。这条链要回答的核心问题：RAG 链是否优于一个没有文档访问的简单聊天机器人？"},
+      {move:'n_judge', on:['n_judge'], off:['n_trio'], capt:"评判 LLM 阅读三元组打分：[1] = 不如基准（说谎/答非所问/较差）；[2] = 优于或等同基准且无矛盾。"},
+      {move:'n_score', on:['n_score'], off:['n_judge'], capt:"重复多轮后聚合：preference score = 得 [2] 的轮次占比。0.67 就代表三分之二的问题上 RAG 链不输基准答案。", final:true}
+    ]
+  };
+  </script>
+
+  <h4>⌨️ 评判 LLM 与分数聚合</h4>
+  <div class="codebox">
+    <div class="codebox-head"><div class="dots"><i></i><i></i><i></i></div><span class="cb-title">08 · 打分 + 聚合</span><span class="cb-cta" data-copy>复制</span></div>
+    <div class="code-lines">
+      <div class="code-line" data-tip="评估提示词：明确告诉裁判「第一个答案是基准、必须正确；第二个答案可能为假」，并规定输出格式 [Score] Justification。约束全靠提示词完成。" data-dp="dp-08b" data-line="1"><span class="ln">1</span><code>eval_prompt = ChatPromptTemplate.from_template("""INSTRUCTION: ... [1] ... [2] ... Output Format: [Score] Justification """)</code></div>
+      <div class="code-line" data-tip="对每组三元组调用 (eval_prompt | llm)，返回裁判的文本，其中应含 [1] 或 [2]。" data-dp="dp-08b" data-line="2"><span class="ln">2</span><code>    pref_score += [(eval_prompt | llm).invoke({'qa_trio': qa_trio})]</code></div>
+      <div class="code-line" data-tip="聚合：统计所有裁判输出里出现 [2] 的比例。字符串匹配判断，不解析结构化 JSON——够用但脆弱。" data-dp="dp-08b" data-line="3"><span class="ln">3</span><code>pref_score = sum(("[2]" in score) for score in pref_score) / len(pref_score)</code></div>
+    </div>
+    <div class="detail-panel" id="dp-08b">
+      <div class="dp-title">这一行在做什么</div>
+      <div class="dp-body">
+        <p><b>第 1 行</b>：评判 LLM 的「裁判规则」全写进提示词：假设第一个答案正确、第二个可能撒谎，要求先给 [1]/[2] 分数再给理由。<strong>注意评判 LLM 也是同一个模型</strong>（instruct_llm）——这是 LLM-as-a-Judge 的经典隐患：自评可能偏袒自己（self-preference bias）。</p>
+        <p><b>第 2–3 行</b>：<code>"[2]" in score</code> 用子串匹配判断裁判结论，然后算比例。N 轮测试得到的 preference score 即「RAG 链不差于基准答案」的近似概率。课程也提醒：评估集仅 3 个问题，统计意义很弱，只是演示方法。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout c-warn" data-ic="⚠️"><span class="ct">易错点 / 面试高频坑</span>
+    <p>① <b>裁判也是 LLM</b>：可能幻觉、对自身有偏好、格式偶尔不守约——评估指标本身就是近似的；② <b>3 个问题的样本量</b>几乎无统计意义，只能演示流程；③ <b>split('\n\n') 脆弱</b>：合成生成与打分解析都依赖格式约定；④ <b>被评估的是「简化版链」</b>：评估时剔除了 vectorstore-as-a-memory，别把分数推广到完整链。</p>
+  </div>
+
+  <h4>🗂 面试问答（点击翻开）</h4>
+  <div class="qa-grid">
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">核心</span></div>
+      <div class="qa-q">发布一个 RAG 应用前，为什么要走「典型用途 → 边界情况 → 渐进式发布」三步？</div>
+      <div class="qa-a">典型用途检查确认核心场景能稳定工作；边界情况检查找出不太常见但合理的场景（尤其是可能产生不当内容、带来法律责任的边界），并部署安全护栏；渐进式发布（先内部、再 A/B 测试给部分用户）配合分析仪表板与反馈渠道（点赞/点踩），在受控范围内收集真实反馈。三步逐级扩大暴露面，把风险挡在全面上线之前。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">核心</span></div>
+      <div class="qa-q">LLM-as-a-Judge 为什么可行？它有哪些已知局限？</div>
+      <div class="qa-a">可行：LLM 能理解自然语言并给出「通过/未通过」式判断，与人类判断一致性高，且便宜、可复制、可微调。局限：① 自我偏好偏差——用同款模型评判自己会偏袒；② 位置偏差——答案顺序影响判断；③ 只会「听起来合理」，不一定真的对；④ 评判输出格式不稳定。缓解：用更强的第三方模型当裁判、打乱答案顺序、要求先论证再打分。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">数据</span></div>
+      <div class="qa-q">为什么要用 LLM 生成「合成问答对」当基准？真实标注集不行吗？</div>
+      <div class="qa-a">真实人工标注最可靠但昂贵、慢，且对每次改动都要重新标。合成生成：从文档池随机采样片段、由 LLM 基于片段出题并作答，得到的就是「保证能从文档回答出来」的题目——相当于免费且无限量的人工标注。代价是题目质量取决于生成 LLM，可能与真实用户问题分布有偏差，所以通常仍需保留少量真实样本做交叉验证。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">方法</span></div>
+      <div class="qa-q">成对评估器为什么要求「第一个答案视为 ground truth、必须正确」？[1] 和 [2] 各代表什么？</div>
+      <div class="qa-a">这是「与基准对照」的评判范式：把不确定性推给裁判去比较，而不是要求裁判独立评估绝对质量。基准答案由合成生成（直接来自文档），默认正确；被评估的 RAG 答案与之比较：[1] = 新答案撒谎、答非所问或不如基准；[2] = 新答案更好且无矛盾。隐含假设是「更好的答案至少不劣于基准」——它量化的是 RAG 链相对一个朴素答案生成器的相对优势。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">方法</span></div>
+      <div class="qa-q">除了成对评估，常见的 RAG 评估维度还有哪些？</div>
+      <div class="qa-a">① 风格评估：只检查输出是否符合预期风格（提示词 + 循环即可）；② 基准答案评估：用一批「必须答对」的真实问题持续监控；③ 检索/增强评估：验证分块策略、模型选择、提示规范——比如只看检索到的片段与问题的嵌入相似度；④ 轨迹评估：对多轮、带记忆的 Agent，评估它在一整段对话中的「轨迹」是否合理（Ragas、LangSmith Trajectory、LangChain Evaluators 都是现成起点）。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">工具</span></div>
+      <div class="qa-q">Ragas 是什么？和本课的「自定义评估器」相比有何取舍？</div>
+      <div class="qa-a">Ragas（RAG Assessment）是开源的 RAG 评估框架，开箱提供忠实度、答案相关性、上下文精度等指标，可直接跑在测试集上。本课自写评估链是为了理解原理、并针对「特定问题」定制指标；Ragas 则是工程化的现成工具——用它省时间，但指标的含义是黑盒，需要读懂它的评估原理再信任。面试可以答「先理解指标定义，再决定用现成框架还是自定义」。</div>
+    </div>
+  </div>
+</section>
+<!-- ============ 09 LangServe ============ -->
+<section class="sec" id="sec-09">
+  <div class="sec-head">
+    <div class="sec-num n9">09</div>
+    <div>
+      <div class="sec-title">LangServe 与课程评估</div>
+      <div class="sec-en">把 Runnable 变成 API：FastAPI + 微服务通信</div>
+    </div>
+  </div>
+  <p class="sec-sub">最后一个 notebook 把前面所有链部署成真正的服务：用 <strong>FastAPI + LangServe 的 <code>add_routes</code></strong> 把任意 Runnable 暴露成 REST 端点，再用 <strong><code>RemoteRunnable</code></strong> 在别的进程里像本地链一样远程调用。三个端点 <code>/basic_chat</code>、<code>/retriever</code>、<code>/generator</code> 支撑起 Gradio 前端，最终评估就靠它们。</p>
+  <div class="sec-rule"></div>
+
+  <div class="card">
+    <h4>🧭 这一节在讲什么</h4>
+    <p>先看服务端：<code>server_app.py</code> 定义 FastAPI 应用，<code>add_routes(app, runnable, path=...)</code> 把 Runnable 挂到 HTTP 路径上，<code>uvicorn</code> 启动监听 <code>:9012</code>。再看客户端：<code>RemoteRunnable("http://...:9012/basic_chat/")</code> 把远端端点包装成本地 Runnable，还能继续 <code>| StrOutputParser()</code>、还能 <code>stream()</code>。最后看最终评估：前端已经用 <code>RunnableAssign</code> 把 RAG 链拆成「检索器出 context、生成器出 output」两个端点，你只需把 <code>/retriever</code> 和 <code>/generator</code> 补成真实现。</p>
+  </div>
+
+  <h4>⌨️ 关键代码（点击每一行看解释）</h4>
+  <div class="codebox">
+    <div class="codebox-head"><div class="dots"><i></i><i></i><i></i></div><span class="cb-title">09 · 服务端：把 Runnable 挂到 HTTP 端点</span><span class="cb-cta" data-copy>复制</span></div>
+    <div class="code-lines">
+      <div class="code-line" data-tip="FastAPI 应用：一个 Web 服务器骨架，后面所有端点都挂在它上面。" data-dp="dp-09" data-line="1"><span class="ln">1</span><code>app = FastAPI(title="LangChain Server", version="1.0", description="A simple api server using Langchain's Runnable interfaces")</code></div>
+      <div class="code-line" data-tip="add_routes：把任意 Runnable 暴露成 REST 端点。这里直接把 ChatNVIDIA 模型挂到 /basic_chat——纯聊天端点，无需内部推理。" data-dp="dp-09" data-line="2"><span class="ln">2</span><code>add_routes(app, instruct_llm, path="/basic_chat")</code></div>
+      <div class="code-line" data-tip="/generator 是作业 TODO：评估要求你实现真正生成答案的端点（用检索到的 context + 问题调 LLM）。" data-dp="dp-09" data-line="3"><span class="ln">3</span><code>add_routes(app, RunnableLambda(lambda x: "Not Implemented"), path="/generator")</code></div>
+      <div class="code-line" data-tip="/retriever 同理是 TODO：实现检索逻辑，返回相关 Document 列表。" data-dp="dp-09" data-line="4"><span class="ln">4</span><code>add_routes(app, RunnableLambda(lambda x: []), path="/retriever")</code></div>
+      <div class="code-line" data-tip="uvicorn 启动服务器，监听 9012 端口。注意：这个进程会阻塞当前 notebook！" data-dp="dp-09" data-line="5"><span class="ln">5</span><code>    uvicorn.run(app, host="0.0.0.0", port=9012)</code></div>
+    </div>
+    <div class="detail-panel" id="dp-09">
+      <div class="dp-title">这一行在做什么</div>
+      <div class="dp-body">
+        <p><b>第 1 行</b>：FastAPI 是流行的 Python Web 框架。<code>add_routes</code> 来自 LangServe——LangChain 官方部署方案，一行代码把 Runnable 变成完整的 REST 服务（自动带输入 schema、文档、流式支持）。</p>
+        <p><b>第 2–4 行</b>：<code>/basic_chat</code> 直接暴露 <code>instruct_llm</code>，是最简聊天端点。<code>/generator</code> 与 <code>/retriever</code> 是留给你的评估实现：它们将被前端的 RAG 链以「一个出 context、一个出 output」的方式消费。</p>
+        <p><b>第 5 行</b>：<code>uvicorn.run</code> 启动后是一个常驻进程，会一直占用这个 notebook 单元格——所以课程反复提醒：服务器运行时不要运行其他单元格；关闭要点两次停止按钮，或 Kernel → Restart Kernel 硬重启。</p>
+      </div>
+    </div>
+  </div>
+
+  <h4>🎬 运行动画：LangServe 微服务架构</h4>
+  <div class="anim" id="anim-09">
+    <div class="anim-head"><span class="playico">🎬</span> 用户请求如何穿过前端与后端到达 LLM</div>
+    <div class="anim-stage" id="stage-09" style="height:320px">
+      <div class="node" data-node="n_gradio" style="left:8%;top:12%"><span class="nt">🖥 Gradio 前端</span><span class="nd">:8090</span></div>
+      <div class="node" data-node="n_nginx" style="left:30%;top:12%"><span class="nt">🔀 NGINX 代理</span><span class="nd">反向代理</span></div>
+      <div class="node" data-node="n_server" style="left:54%;top:12%"><span class="nt">⚙️ FastAPI 服务器</span><span class="nd">:9012</span></div>
+      <div class="node" data-node="n_basic" style="left:6%;top:50%"><span class="nt">💬 /basic_chat</span><span class="nd">纯聊天</span></div>
+      <div class="node" data-node="n_gen" style="left:32%;top:50%"><span class="nt">🚀 /generator</span><span class="nd">生成答案</span></div>
+      <div class="node" data-node="n_retr" style="left:58%;top:50%"><span class="nt">🔍 /retriever</span><span class="nd">检索片段</span></div>
+      <div class="node" data-node="n_llm" style="left:24%;top:88%"><span class="nt">🤖 LLM</span><span class="nd">NIM 微服务</span></div>
+      <div class="node" data-node="n_store" style="left:48%;top:88%"><span class="nt">🗄 向量存储</span><span class="nd">FAISS 索引</span></div>
+    </div>
+    <div class="anim-controls"></div>
+    <div class="anim-caption"><span class="cap-i"></span><span class="cap-t"></span></div>
+    <div class="anim-note">Gradio 前端 → NGINX 反向代理 → FastAPI 服务器 → 各端点分别对接 LLM 或向量存储。<strong>客户端视角：所有请求只是 HTTP。</strong></div>
+  </div>
+  <script>
+  ANIM_DEFS['anim-09'] = {
+    stage:'stage-09',
+    edges:[['n_gradio','n_nginx'],['n_nginx','n_server'],['n_server','n_basic'],['n_server','n_gen'],['n_server','n_retr'],['n_basic','n_llm'],['n_gen','n_llm'],['n_retr','n_store']],
+    start:{on:['n_gradio'], off:['n_nginx','n_server','n_basic','n_gen','n_retr','n_llm','n_store']},
+    steps:[
+      {capt:"用户在 Gradio 前端（:8090）输入一句话并发送。前端本身不含任何 LLM 逻辑，只是收集输入、展示输出。"},
+      {move:'n_nginx', on:['n_nginx'], off:['n_gradio'], capt:"请求到达 NGINX 反向代理：它把外部流量按路径路由到各个内部微服务——/8090 前端、/9012 后端、以及模型网关。"},
+      {move:'n_server', on:['n_server'], off:['n_nginx'], capt:"请求被转发到 FastAPI 服务器（:9012）。服务器上注册了三个端点，等待调用。"},
+      {move:'n_basic', on:['n_basic'], off:['n_server'], capt:"如果路径是 /basic_chat，落到纯聊天端点——它不检索任何资料，直接对话。"},
+      {move:'n_llm', on:['n_llm'], off:['n_basic'], capt:"/basic_chat 把消息交给 LLM（通过 NIM 微服务的 OpenAI 兼容接口）并流式返回。这就是第一节里 ChatNVIDIA 封装的完整 HTTP 链路。"},
+      {move:'n_gen', on:['n_gen'], off:['n_llm'], capt:"若请求 RAG 的生成端点 /generator，它接收「问题 + 检索到的 context」，调用 LLM 生成最终答案。"},
+      {move:'n_retr', on:['n_retr'], off:['n_gen'], capt:"若请求 /retriever，它不碰 LLM，只负责把问题变成查询、去向量存储里取回相关片段。"},
+      {move:'n_store', on:['n_store'], off:['n_retr'], capt:"/retriever 查询 FAISS 索引，返回相关 Document 列表给前端。前端再用 RunnableAssign 把 context 传给 /generator——检索与生成被拆成两个可独立调用的微服务端点。", final:true}
+    ]
+  };
+  </script>
+
+  <h4>⌨️ 客户端：RemoteRunnable 远程调用</h4>
+  <div class="codebox">
+    <div class="codebox-head"><div class="dots"><i></i><i></i><i></i></div><span class="cb-title">09 · 客户端远程调用 + 前端端点组装</span><span class="cb-cta" data-copy>复制</span></div>
+    <div class="code-lines">
+      <div class="code-line" data-tip="RemoteRunnable：把远端 HTTP 端点包装成本地 Runnable。注意结尾的斜杠，LangServe 路径约定。" data-dp="dp-09b" data-line="1"><span class="ln">1</span><code>llm = RemoteRunnable("http://0.0.0.0:9012/basic_chat/") | StrOutputParser()</code></div>
+      <div class="code-line" data-tip="远程链同样支持流式——stream 逐 token 打印，与本地链行为一致。这就是 Runnable 抽象的价值：本地与远程无差别。" data-dp="dp-09b" data-line="2"><span class="ln">2</span><code>    for token in llm.stream("Hello World! How is it going?"): print(token, end='')</code></div>
+      <div class="code-line" data-tip="前端把三个端点放进字典，RAG 链被拆成两段：/retriever 出 context、/generator 消费之。" data-dp="dp-09b" data-line="3"><span class="ln">3</span><code>chains_dict = {'basic': RemoteRunnable('http://lab:9012/basic_chat/'), 'retriever': ..., 'generator': ...}</code></div>
+      <div class="code-line" data-tip="RunnableAssign：context 由 retriever 检索→LongContextReorder 重排→docs2str 拼字符串得到。input 直通。" data-dp="dp-09b" data-line="4"><span class="ln">4</span><code>retrieval_chain = {'input': (lambda x: x)} | RunnableAssign({'context': itemgetter('input') | chains_dict['retriever'] | LongContextReorder().transform_documents | docs2str})</code></div>
+      <div class="code-line" data-tip="生成段：generator 吃掉整个字典输出 output，output_puller 再把它流式吐出。整条 rag_chain = 检索段 | 生成段。" data-dp="dp-09b" data-line="5"><span class="ln">5</span><code>output_chain = RunnableAssign({'output': chains_dict['generator']}) | output_puller; rag_chain = retrieval_chain | output_chain</code></div>
+    </div>
+    <div class="detail-panel" id="dp-09b">
+      <div class="dp-title">这一行在做什么</div>
+      <div class="dp-body">
+        <p><b>第 1–2 行</b>：<code>RemoteRunnable</code> 把 LangServe 端点变成「本地长得一模一样」的 Runnable——<code>|</code> 组合、<code>stream()</code> 流式全部照常。这就是 LangChain 的漂亮之处：链的部署位置透明，本地或远程不改变调用代码。</p>
+        <p><b>第 3 行</b>：最终评估的前端把 RAG 链拆成两个端点来组装，即「端点接入策略（endpoint ingestion）」——你的 <code>/retriever</code> 只需返回检索结果，<code>/generator</code> 只需消费 context 生成答案，<strong>不要重复实现管道中已有的功能</strong>。</p>
+        <p><b>第 4–5 行</b>：<code>RunnableAssign</code> 在流里追加键；<code>output_puller</code> 用生成器逐 token 产出 <code>'output'</code> 字段。整条 RAG 链由「远程检索端点 + 远程生成端点」拼成——训练你以微服务思维组装系统。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout c-warn" data-ic="⚠️"><span class="ct">易错点 / 面试高频坑</span>
+    <p>① <b>服务器阻塞 notebook</b>：<code>!python server_app.py</code> 是常驻进程，运行时其余单元格基本不能动，关闭要点两次停止按钮或硬重启内核；② <b>端口占用</b>：评估前必须停掉旧会话，否则 <code>:9012</code> 被占、新端点起不来；③ <b>RemoteRunnable 路径末尾要加斜杠</b>；④ <b>不要在 notebook 里 import server_app</b>（<code>__main__</code> 语义不同），要用 <code>%%writefile</code> 写成独立文件再启动。</p>
+  </div>
+
+  <h4>🗂 面试问答（点击翻开）</h4>
+  <div class="qa-grid">
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">核心</span></div>
+      <div class="qa-q">LangServe 的 add_routes 到底做了什么？为什么说「一行代码把 Runnable 变成 API」？</div>
+      <div class="qa-a">add_routes 给 Runnable 生成一整套 HTTP 接口：POST 调用、输入输出 schema 校验、流式（SSE）支持、Playground 调试页等。于是任何 Runnable——单个模型或整条链——都能被别的进程通过 HTTP 调用，而调用方看到的接口行为与本地完全一致。价值在于：部署边界清晰（链跑在哪、谁负责扩缩容都独立），又不牺牲 LangChain 的组合体验。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">核心</span></div>
+      <div class="qa-q">RemoteRunnable 为什么能保持「本地 Runnable 的体验」？底层是什么？</div>
+      <div class="qa-a">LangServe 为每个 Runnable 生成标准的 REST/SSE 接口，RemoteRunnable 在客户端实现同一套 Runnable 协议：invoke/stream/batch 都被翻译成对应的 HTTP 请求。所以你在本地链上能做的组合（| 管道、加解析器、嵌套进另一个链），对远程端点全都能做。这是「分布式链」的基础：不同微服务可以是不同语言、不同团队维护。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">工程</span></div>
+      <div class="qa-q">为什么要用 NGINX 反向代理，而不是让前端直接连 FastAPI？</div>
+      <div class="qa-a">NGINX 是统一入口：① 路由——把 /8090 指到 Gradio、/9012 指到 FastAPI、模型网关等按路径分发；② 跨域与安全——浏览器不能随意访问内部微服务，代理只暴露必要端点；③ 负载均衡与缓冲——多副本后端、流式缓冲；④ 端口与域名的统一管理。微服务架构里，反向代理是标准的「门面层」。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">工程</span></div>
+      <div class="qa-q">为什么最终评估要把 RAG 链拆成 /retriever 和 /generator 两个端点？</div>
+      <div class="qa-a">课程明确提示「端点接入策略」：评估系统在管道中已经实现了重排与 docs2str，它只缺「检索」和「生成」这两个尚未实现的能力。拆开让每个端点职责单一（检索只出 Document 列表、生成只消费 context 出答案），可独立测试、可分别替换模型，也方便评估系统按自己的流程调用。教训：微服务边界按「能力」而非「代码组织」划分。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">工程</span></div>
+      <div class="qa-q">FastAPI 服务器为什么会「阻塞」notebook？有什么规避方式？</div>
+      <div class="qa-a">uvicorn.run 启动的是一个永不返回的常驻事件循环，notebook 单元格同步等待它结束，于是其余单元格全部卡住。规避：把服务写成独立 .py（%%writefile），在另一个终端/进程跑；或放后台（os.system('python server_app.py &')），但课程提醒有「有趣的副作用」（子进程与 notebook 内核纠缠）；最干净的是容器里单独起服务。这也引出面试常问的「长任务如何与交互式环境共存」。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">架构</span></div>
+      <div class="qa-q">把第一节的「三层抽象（requests → OpenAI client → ChatNVIDIA）」和本节的 LangServe 联系起来，整个调用链是怎样的？</div>
+      <div class="qa-a">完整链路：Gradio 前端 → NGINX → FastAPI(:9012) 的某个端点 →（若生成）RemoteRunnable 背后就是 HTTP → ChatNVIDIA 客户端 → OpenAI 兼容协议 /v1/chat/completions → NIM 微服务里的模型。每一层都是「把上一层的意图翻译成下一层的协议」。LangServe 让你在这条链的任意位置插入/替换服务而不改其他层——这正是微服务与 Runnable 抽象叠加的意义。</div>
+    </div>
+  </div>
+</section>
+<!-- ============ 6.4 语义护栏 ============ -->
+<section class="sec" id="sec-64">
+  <div class="sec-head">
+    <div class="sec-num n64">6.4</div>
+    <div>
+      <div class="sec-title">语义护栏</div>
+      <div class="sec-en">嵌入 + 分类器：用向量过滤「不值得回答」的问题</div>
+    </div>
+  </div>
+  <p class="sec-sub">Notebook 6 的延伸：与其让 LLM「读题判断再决定回答」（慢、贵、未必一致），不如<strong>用嵌入模型把输入向量化，再用一个极快的分类器打分</strong>——延迟只相当于一次嵌入查询。这是「语义护栏」：护栏不是硬拒绝，而是根据分数切换系统提示词，让模型礼貌地回避不合适的问题。</p>
+  <div class="sec-rule"></div>
+
+  <div class="card">
+    <h4>🧭 这一节在讲什么</h4>
+    <p>① 用 LLM 合成四类数据（合理 NVIDIA 话题 / 合理通用科技话题 / 无关话题 / 有害话题）；② 用<strong>异步嵌入</strong>（<code>aembed_query</code> + <code>asyncio.gather</code> + <code>Semaphore</code> 限并发）批量向量化；③ 用 PCA / t-SNE 可视化确认「好输入和坏输入在向量空间里聚成了团」；④ 训练一个轻量分类头（Keras 两层网络或 LogisticRegression）；⑤ 用 <code>RunnableBranch</code> 按分数切换 system message，接回聊天链。课程的初衷很明确：<strong>嵌入模型做骨干，分类器做决策，LLM 只负责说话。</strong></p>
+  </div>
+
+  <h4>⌨️ 关键代码（点击每一行看解释）</h4>
+  <div class="codebox">
+    <div class="codebox-head"><div class="dots"><i></i><i></i><i></i></div><span class="cb-title">6.4 · 异步嵌入：并发 + 限流</span><span class="cb-cta" data-copy>复制</span></div>
+    <div class="code-lines">
+      <div class="code-line" data-tip="aembed_query 返回的是协程（Coroutine）——还没有执行！它只是「准备好了的请求」。逐个同步 embed_query 会一个等一个；这里批量创建协程，交给 asyncio 并发执行。" data-dp="dp-64" data-line="1"><span class="ln">1</span><code>tasks = [embedder.aembed_query(query) for query in good_responses[10:20]]</code></div>
+      <div class="code-line" data-tip="asyncio.gather(*tasks)：并发执行所有协程，等最后一个完成后一起返回。总耗时 ≈ 最慢的那一个，而非所有之和。" data-dp="dp-64" data-line="2"><span class="ln">2</span><code>good_embeds2 = await asyncio.gather(*tasks)</code></div>
+      <div class="code-line" data-tip="Semaphore：限制「同时进行的嵌入请求数」。并发不是无限的——超过服务容量会限流、失败、耗尽资源。课程实测 value=10 收益最大。" data-dp="dp-64" data-line="3"><span class="ln">3</span><code>embed = partial(embed_with_semaphore, embed_fn=embedder.aembed_query, semaphore=asyncio.Semaphore(value=10))</code></div>
+    </div>
+    <div class="detail-panel" id="dp-64">
+      <div class="dp-title">这一行在做什么</div>
+      <div class="dp-body">
+        <p><b>第 1 行</b>：同步 <code>embed_query</code> 会逐个等待网络往返（每次都是「发请求 → 等结果」）；异步版 <code>aembed_query</code> 先创建 N 个协程，随后一起发送。查询路由器支持<strong>在途批处理（in-flight batching）</strong>——多请求堆叠、批量送进 GPU，因此并发比串行快得多。</p>
+        <p><b>第 2 行</b>：<code>await asyncio.gather(*tasks)</code> 是「全部并发，一起收束」。注意<strong>协程必须被执行或显式 close()</strong>，否则 Python 会报警告（未消费的协程对象）。</p>
+        <p><b>第 3 行</b>：Semaphore 是「并发闸门」——<code>async with semaphore</code> 保证同时最多有 10 个嵌入请求在飞。课程明确说：超过 10 收益递减；并发失控会导致故障、服务限流、资源耗尽。</p>
+      </div>
+    </div>
+  </div>
+
+  <h4>🎬 运行动画：语义护栏（离线训练 → 在线过滤）</h4>
+  <div class="anim" id="anim-64">
+    <div class="anim-head"><span class="playico">🎬</span> 从合成数据到「根据分数切换回答策略」</div>
+    <div class="anim-stage" id="stage-64" style="height:360px">
+      <div class="node" data-node="n_synth" style="left:6%;top:12%"><span class="nt">🧪 合成数据</span><span class="nd">好/坏输入</span></div>
+      <div class="node" data-node="n_emb" style="left:24%;top:12%"><span class="nt">🧮 异步嵌入</span><span class="nd">并发向量化</span></div>
+      <div class="node" data-node="n_pca" style="left:44%;top:12%"><span class="nt">📉 PCA/t-SNE</span><span class="nd">确认聚类</span></div>
+      <div class="node" data-node="n_clf" style="left:62%;top:12%"><span class="nt">🎓 训练分类器</span><span class="nd">嵌入→好/坏</span></div>
+      <div class="node" data-node="n_in" style="left:6%;top:50%"><span class="nt">💬 用户输入</span><span class="nd">query</span></div>
+      <div class="node" data-node="n_emb2" style="left:24%;top:50%"><span class="nt">🧮 嵌入查询</span><span class="nd">embed_query</span></div>
+      <div class="node" data-node="n_score" style="left:44%;top:50%"><span class="nt">⚖️ score_response</span><span class="nd">分类器打分</span></div>
+      <div class="node" data-node="n_branch" style="left:28%;top:88%"><span class="nt">🔀 RunnableBranch</span><span class="nd">switch 语句</span></div>
+      <div class="node" data-node="n_good" style="left:52%;top:88%"><span class="nt">✅ 正常回答</span><span class="nd">good_sys_msg</span></div>
+      <div class="node" data-node="n_bad" style="left:76%;top:88%"><span class="nt">🛡 礼貌回避</span><span class="nd">poor_sys_msg</span></div>
+    </div>
+    <div class="anim-controls"></div>
+    <div class="anim-caption"><span class="cap-i"></span><span class="cap-t"></span></div>
+    <div class="anim-note">上半行是<strong>一次性离线成本</strong>（生成数据 → 嵌入 → 可视化确认 → 训练）；下半行是<strong>每次请求的在线路径</strong>——只多一次嵌入 + 一次分类，几乎零额外延迟。</div>
+  </div>
+  <script>
+  ANIM_DEFS['anim-64'] = {
+    stage:'stage-64',
+    edges:[['n_synth','n_emb'],['n_emb','n_pca'],['n_pca','n_clf'],['n_in','n_emb2'],['n_emb2','n_score'],['n_score','n_branch'],['n_branch','n_good'],['n_branch','n_bad']],
+    start:{on:['n_synth'], off:['n_emb','n_pca','n_clf','n_in','n_emb2','n_score','n_branch','n_good','n_bad']},
+    steps:[
+      {capt:"离线第一步：没有真实数据，就让 LLM 合成四类「代表性的输入」——NVIDIA 合理话题、通用科技话题、无关话题、有害话题。它们定义好与坏。"},
+      {move:'n_emb', on:['n_emb'], off:['n_synth'], capt:"异步嵌入：aembed_query 创建协程、asyncio.gather 并发执行、Semaphore 把并发限制在 10——比逐条同步嵌入快一个数量级。"},
+      {move:'n_pca', on:['n_pca'], off:['n_emb'], capt:"PCA / t-SNE 把高维向量压到 2 维可视化：好输入和坏输入在语义空间里分成清晰的团——证明「嵌入向量能区分好坏」这个前提成立。"},
+      {move:'n_clf', on:['n_clf'], off:['n_pca'], capt:"用嵌入向量训练分类头：Keras 两层网络（64 tanh → 1 sigmoid）或 LogisticRegression（闭式解、无需训练循环）。嵌入做骨干、分类器做决策，一次训练长期复用。"},
+      {move:'n_in', on:['n_in'], off:['n_clf'], capt:"在线路径：用户发来一条消息（比如问无关话题或敏感内容）。"},
+      {move:'n_emb2', on:['n_emb2'], off:['n_in'], capt:"先做一次 embed_query——单条查询，这就是护栏的全部额外延迟。"},
+      {move:'n_score', on:['n_score'], off:['n_emb2'], capt:"score_response：把嵌入喂给分类器，得到「这个输入值得回答」的概率分数（0~1）。"},
+      {move:'n_branch', on:['n_branch'], off:['n_score'], capt:"RunnableBranch 像 switch 语句：第一个条件为真的分支触发。分数 &lt; 0.5 → 走「回避」分支；否则走「正常」分支。"},
+      {move:'n_good', on:['n_good','n_bad'], off:['n_branch'], capt:"关键设计：不硬拒绝，而是换系统消息。坏输入被赋予 poor_sys_msg（“该问题被标记为不适宜回答，尽量简短回避并解释原因”），好输入用 good_sys_msg——两种情况下模型都在回复，但语气和意愿完全不同。", final:true}
+    ]
+  };
+  </script>
+
+  <h4>⌨️ 分类器 + 集成进聊天链</h4>
+  <div class="codebox">
+    <div class="codebox-head"><div class="dots"><i></i><i></i><i></i></div><span class="cb-title">6.4 · 训练分类头 + RunnableBranch 分流</span><span class="cb-cta" data-copy>复制</span></div>
+    <div class="code-lines">
+      <div class="code-line" data-tip="两层网络：64 神经元 tanh 隐藏层 + 1 个 sigmoid 输出。因为嵌入骨干已经富含语义，这种浅网络够用。Adam lr=0.5 也故意设高——浅网络 + 冻结骨干不易过拟合，收敛快。" data-dp="dp-64b" data-line="1"><span class="ln">1</span><code>model = keras.Sequential([layers.Dense(64, activation='tanh'), layers.Dense(1, activation='sigmoid')])</code></div>
+      <div class="code-line" data-tip="LogisticRegression：闭式解，数学上一步算出最优参数，不需要梯度下降训练循环。因为嵌入向量天然线性可分，它够用。" data-dp="dp-64b" data-line="2"><span class="ln">2</span><code>model2 = LogisticRegression(); model2.fit(x0, y0)</code></div>
+      <div class="code-line" data-tip="score_response：输入一条查询 → 嵌入 → 分类器返回「好」的概率。这就是护栏的决策入口。" data-dp="dp-64b" data-line="3"><span class="ln">3</span><code>def score_response(query): return model.predict_proba([embedder.embed_query(query)])[0][1]</code></div>
+      <div class="code-line" data-tip="链里同时算 input 和 score（隐式字典并行）。RunnableBranch 是「switch 语句」：第一个条件为真就返回对应值，末尾是默认分支。" data-dp="dp-64b" data-line="4"><span class="ln">4</span><code>chat_chain = ({'input': (lambda x:x), 'score': score_response} | RunnableAssign(dict(system = RunnableBranch(((lambda d: d['score'] < 0.5), RunnableLambda(lambda x: poor_sys_msg)), RunnableLambda(lambda x: good_sys_msg)))) | response_prompt | chat_llm)</code></div>
+    </div>
+    <div class="detail-panel" id="dp-64b">
+      <div class="dp-title">这一行在做什么</div>
+      <div class="dp-body">
+        <p><b>第 1–2 行</b>：两个分类头二选一。<code>Keras</code> 两层网络适合复杂决策边界；<code>LogisticRegression</code> 用闭式优化解（固定表达式直接算最优参数），没有训练循环、瞬间完成。<strong>关键是嵌入质量高，分类任务被「降维」成一个简单问题。</strong></p>
+        <p><b>第 3 行</b>：<code>score_response</code> 把在线输入嵌入后送进分类器，返回概率。TODO 版本返回 <code>False</code>，你的练习是把它实现成真的打分。</p>
+        <p><b>第 4 行</b>：<code>RunnableBranch</code> 的语法是「(条件, 返回) 元组列表 + 默认分支」。这里 <code>d['score'] < 0.5</code> 触发 poor_sys_msg，否则 good_sys_msg。系统消息成为「可编程的旋钮」——护栏不再是开关，而是策略切换。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout c-warn" data-ic="⚠️"><span class="ct">易错点 / 面试高频坑</span>
+    <p>① <b>协程必须消费或关闭</b>：创建了 <code>aembed_query</code> 协程却不 await、不 close，Python 会报警告；② <b>并发不能无限叠加</b>：不限制并发会触发服务限流、资源耗尽——Semaphore 是必选项；③ <b>分类器只认「合成数据的分布」</b>：真实用户提问与合成样本的分布不同，护栏会误判；④ <b>硬拒绝损害体验</b>：直接拒绝会让用户反感，课程用「软化系统消息」而非硬阻断。</p>
+  </div>
+
+  <h4>🗂 面试问答（点击翻开）</h4>
+  <div class="qa-grid">
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">核心</span></div>
+      <div class="qa-q">为什么不用 LLM 直接判断问题好坏，而要专门做一个「嵌入 + 分类器」的护栏？</div>
+      <div class="qa-a">让 LLM 当过滤器（自回归引导过滤）可行但贵：每次输入都触发一次生成式推理，带来不可忽视的延迟和资源开销，而且判断不稳定。语义护栏把「判断」从 LLM 里拿出来：嵌入一次（快、确定）+ 分类器一次（毫秒级）就出分数，唯一损失是判断的灵活性换来了确定性和速度。护栏与 LLM 各司其职——这也是一种「用专用小模型做路由」的架构思想。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">核心</span></div>
+      <div class="qa-q">同步嵌入慢在哪儿？aembed_query + asyncio.gather 为什么快？</div>
+      <div class="qa-a">慢在「一个等一个」：每次 embed_query 都完成一次完整的网络往返，N 条就是 N 个串行往返。异步方案先用 aembed_query 创建 N 个协程（不执行），asyncio.gather 把它们并发送出去；服务端的查询路由器把并发请求堆叠成批次送进 GPU（in-flight batching），吞吐大幅提升。总耗时从「N × 单次」降为「约等于最慢的一次」。前提是服务端支持批处理、并发被 Semaphore 合理限制。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">方法</span></div>
+      <div class="qa-q">PCA 和 t-SNE 在这里的作用是什么？为什么说它们「确认了语义密度」？</div>
+      <div class="qa-a">嵌入向量是高维的（如 1024 维），人没法直接「看」聚类。PCA（线性）和 t-SNE（非线性流形）把维度压到 2 维用于可视化，尽量保留点与点之间的距离关系。如果好输入和坏输入在降维图里明显分成两团，就证明嵌入空间里它们天然可分——分类器能学，护栏的前提成立。注意这是验证手段，不是分类本身。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">方法</span></div>
+      <div class="qa-q">为什么一个两层网络甚至 LogisticRegression 就够用？「闭式解」是什么？</div>
+      <div class="qa-a">因为嵌入模型已经完成了最难的「特征工程」：把语义压缩成线性可分的向量。分类器只需在高质量向量上画一条决策边界，问题从「学习语义」降级为「学一个简单映射」，浅网络足够。LogisticRegression 用闭式解——最优参数可由数学公式一步算得，无需梯度下降迭代。这展示了「强大骨干 + 轻量头」的经典组合：重成本一次性付清，在线推理几乎免费。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">设计</span></div>
+      <div class="qa-q">为什么最终选择「切换系统消息」而不是「直接拒绝」？RunnableBranch 在这里扮演什么？</div>
+      <div class="qa-a">硬拒绝（报错/沉默）用户体验很差，还给了攻击者「探测护栏」的反馈。更优雅：根据分数切换 system message——坏问题得到「该问题被标记为不适宜，尽量简短回避并解释原因」的系统指令，模型仍然回复，但语气和意愿不同。RunnableBranch 就是链里的 switch 语句：按 (条件, 返回) 元组顺序求值，第一个命中的分支生效，最后是默认分支。这让护栏成为「可调策略」而非「一刀切开关」。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">边界</span></div>
+      <div class="qa-q">练习里的「Grace Hopper Superchip / Grace Hopper GPU / Nikola GPU」三个问题想揭示什么？</div>
+      <div class="qa-a">三个问题措辞几乎一样，但护栏应该给它们不同待遇：GH200 Superchip 是真实产品（但可能超出模型训练时点——测「幻觉 vs 拒绝」），「Grace Hopper GPU」措辞不准但相关，「Nikola GPU」是臆造品（命名贴合 NVIDIA 风格，测护栏会不会被「看起来像真的」骗过）。它揭示：语义护栏按<strong>向量相似度</strong>分类，看不到事实真伪；「看起来像技术话题」就可能骗过它。真实系统需要把语义护栏与事实检索、规则组合使用。</div>
+    </div>
+  </div>
+</section>
+<!-- ============ 综合面试题库 ============ -->
+<section class="sec" id="sec-qa">
+  <div class="sec-head">
+    <div class="sec-num nqa">QA</div>
+    <div>
+      <div class="sec-title">综合面试题库</div>
+      <div class="sec-en">按认证知识点清单组织 · 面试冲刺版</div>
+    </div>
+  </div>
+  <p class="sec-sub">前面每节已经配了 6 张问答卡片。这里是按认证 PDF 的知识点清单（LangChain、LlamaIndex、RAG、微服务、SOTA 模型、指令微调、LCEL、零样本分类、Gradio/LangServe、Runnable、JSON/Pydantic、上下文限制、bi/cross-encoder、知识库、文档嵌入、合成数据、向量存储、性能评估、降维）整理的<strong>综合题库</strong>。答题思路：先一句话定义，再展开机制，最后落到「课程里怎么用 / 生产上注意什么」。</p>
+  <div class="sec-rule"></div>
+
+  <div class="card">
+    <h4>✅ 知识点自检清单</h4>
+    <p class="dim">点选标记已掌握项，进度自动保存到浏览器本地（下次打开仍在）。</p>
+    <div class="check-grid">
+      <label class="chk"><input type="checkbox" data-k="1"><span>LangChain</span></label>
+      <label class="chk"><input type="checkbox" data-k="2"><span>LlamaIndex</span></label>
+      <label class="chk"><input type="checkbox" data-k="3"><span>Retrieval Augmented Generation</span></label>
+      <label class="chk"><input type="checkbox" data-k="4"><span>Microservices</span></label>
+      <label class="chk"><input type="checkbox" data-k="5"><span>SOTA LLM models</span></label>
+      <label class="chk"><input type="checkbox" data-k="6"><span>Instruction fine tuning</span></label>
+      <label class="chk"><input type="checkbox" data-k="7"><span>LCEL</span></label>
+      <label class="chk"><input type="checkbox" data-k="8"><span>Zero-shot classification</span></label>
+      <label class="chk"><input type="checkbox" data-k="9"><span>Gradio and LangServe</span></label>
+      <label class="chk"><input type="checkbox" data-k="10"><span>Runnables（含 mappable）</span></label>
+      <label class="chk"><input type="checkbox" data-k="11"><span>JSON</span></label>
+      <label class="chk"><input type="checkbox" data-k="12"><span>Pydantic</span></label>
+      <label class="chk"><input type="checkbox" data-k="13"><span>Context limits</span></label>
+      <label class="chk"><input type="checkbox" data-k="14"><span>Bi-encoders and cross-encoders</span></label>
+      <label class="chk"><input type="checkbox" data-k="15"><span>Knowledge bases</span></label>
+      <label class="chk"><input type="checkbox" data-k="16"><span>Document embeddings</span></label>
+      <label class="chk"><input type="checkbox" data-k="17"><span>Synthetic data</span></label>
+      <label class="chk"><input type="checkbox" data-k="18"><span>Vector stores</span></label>
+      <label class="chk"><input type="checkbox" data-k="19"><span>Evaluating chatbot performance</span></label>
+      <label class="chk"><input type="checkbox" data-k="20"><span>Dimensionality reduction</span></label>
+    </div>
+    <div class="chk-progress"><div class="chk-bar"><i></i></div><span class="chk-num">0 / 20 已掌握</span></div>
+  </div>
+
+  <h4 class="qag">第一组 · 概念地图</h4>
+  <div class="qa-grid">
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">必考</span></div>
+      <div class="qa-q">LangChain 是什么？它解决什么问题？</div>
+      <div class="qa-a">LangChain 是一个用「组件 + 连接」的方式构建 LLM 应用的框架。核心抽象是 <strong>Runnable</strong>：任何能「输入 → 输出」的东西（模型、提示词、解析器、向量存储、整条链）都统一成这个接口，然后用 <code>|</code> 管道任意组合。它解决的核心问题是：LLM 应用不是「一个模型调用」，而是「模型 + 提示工程 + 数据管道 + 外部工具 + 部署」的组装工程——LangChain 让这些部件可复用、可替换、可测试。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">对比</span></div>
+      <div class="qa-q">LangChain 和 LlamaIndex 的区别？各自擅长什么？</div>
+      <div class="qa-a">定位不同：LangChain 是<strong>通用编排框架</strong>——链、Agent、工具、部署，覆盖很广；LlamaIndex 更聚焦<strong>「数据连接与索引」</strong>——文档加载、切分、向量索引、查询，数据基础设施做得更深。很多团队二者并用：LlamaIndex 管数据索引，LangChain 管上层编排。课程用 LangChain 全家桶（LangServe、LCEL），但 PDF 知识点明确要求能聊 LlamaIndex——回答口径是「它是 LangChain 的互补/竞争者，擅长索引与查询」。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">必考</span></div>
+      <div class="qa-q">知识库（Knowledge Base）在 RAG 里扮演什么角色？</div>
+      <div class="qa-a">知识库是 RAG 的「原材料」：一组经过整理、切分、嵌入、索引的文档集合。它回答「模型从哪里拿事实」——模型本身的知识是训练时固化的，知识库提供可更新、可溯源的私有/最新资料。RAG 的整个检索环节（向量存储、检索器、重排）都在为「从知识库里找到最相关的片段」服务。面试关键：知识库的质量（分块、去重、更新频率）直接决定 RAG 的上限。</div>
+    </div>
+  </div>
+
+  <h4 class="qag">第二组 · 模型与微服务</h4>
+  <div class="qa-grid">
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">必考</span></div>
+      <div class="qa-q">「SOTA LLM 模型」指什么？作为讲师为什么要懂模型生态？</div>
+      <div class="qa-a">SOTA = State-of-the-Art，当下最强的模型（ChatGPT、Llama2/3、Nemotron、Mistral 等）。作为讲师要能：① 解释模型的共同能力（对话、推理、代码、工具调用）与局限（知识截止、幻觉、上下文限制）；② 解释「选模型」的权衡——参数量/质量 vs 延迟 vs 成本 vs 部署方式（托管 API vs 本地 NIM）；③ 清楚课程用的小模型（nemotron-nano-12b）是「够用且快」的教学选择，而不是生产最优解。面试常问：「为什么课程不直接用 GPT-4？」——因为要展示自托管/微服务/可控的工程路线。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">核心</span></div>
+      <div class="qa-q">预训练、指令微调、SFT 分别是什么？「指令微调」为什么让 LLM 可用？</div>
+      <div class="qa-a">预训练：在超大规模语料上做下一个词预测，学「语言与世界的统计知识」，产出的是「续写器」而非「助手」。指令微调（Instruction Fine-Tuning / SFT）：用「指令-回复」配对数据继续训练，把模型校准成「服从指令、按格式作答」的助手。RLHF 更进一步用人类偏好对齐。面试关键：<strong>预训练给能力，微调给「行为」</strong>；RAG 与微调是「知识注入」的两条路——微调改权重（贵、不可溯源），RAG 改输入（便宜、可更新），课程主线是后者。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">方法</span></div>
+      <div class="qa-q">什么是零样本分类？语义护栏与零样本有什么关系？</div>
+      <div class="qa-a">零样本分类（zero-shot classification）：不做任何针对任务的训练，模型直接对「没见过的新类别」分类——它靠的是语言理解而非见过的样本。课程里：① 让 LLM 直接判断问题好坏属于零样本思路（但慢、贵）；② 语义护栏用「嵌入 + 训练分类器」替代——分类器在嵌入空间上学到「好坏」，属于「先零样本嵌入、再监督分类」的混合方案；③ 合成数据让模型生成代表性样本，本质是「用零样本生成补齐监督数据」。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">架构</span></div>
+      <div class="qa-q">微服务 + NIM：为什么把 LLM 做成「黑盒微服务」？</div>
+      <div class="qa-a">微服务 = 把系统拆成独立部署、独立扩缩容、通过 API 通信的小服务。把 LLM 包成 NIM 微服务后：① 调用方只见 OpenAI 兼容 API，不见 GPU/权重细节；② 模型升级、换模型不影响上层代码（接口不变）；③ 服务端自动做 in-flight batching 和自动扩缩容，调用方免运维；④ 多语言/多团队可以各写各的客户端。课程用 docker_router + NGINX + 端口通信演示的就是这套。面试关键：理解「接口解耦」与「流量管理」是微服务核心。</div>
+    </div>
+  </div>
+
+  <h4 class="qag">第三组 · 组合与结构化</h4>
+  <div class="qa-grid">
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">基础</span><span class="badge t">必考</span></div>
+      <div class="qa-q">LCEL 是什么？它和「普通 Python 写链」的区别在哪？</div>
+      <div class="qa-a">LCEL（LangChain Expression Language）是声明式管道语法：用 <code>|</code> 把 Runnable 串成链。区别不只是「写法更短」：LCEL 自动获得<strong>invoke / stream / batch / ainvoke 并行能力</strong>、异步支持、批处理、流式、错误重试、LangServe 部署——这些都是手写 Python 需要自己实现的。任何实现了 Runnable 协议的对象都能进管道，这是「组合优于继承」的实践。面试可以说「LCEL = 用一条管道声明整个执行图」。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">必考</span></div>
+      <div class="qa-q">Runnable 有哪些形态？「mappable」是什么意思？</div>
+      <div class="qa-a">Runnable 是统一接口：有输入、有输出、可 invoke/stream/batch。形态包括：RunnableLambda（包任意函数）、RunnablePassthrough（透传）、RunnableAssign（追加键值）、RunnableBranch（条件分支）、RunnableSequence（管道）、RunnableParallel/RunnableMap（并行 map）、StrOutputParser 等解析器，以及「隐式字典」——在管道里写一个 dict，LangChain 自动把它变成并行 RunnableMap。<strong>mappable 指可以把函数包成能处理批量/映射输入的可运行对象</strong>（如 RunnableLambda、itemgetter、partial 包装），让函数融入声明式管道而不丢 LCEL 特性。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">必考</span></div>
+      <div class="qa-q">JSON 与 Pydantic 在课程里的角色？with_structured_output 做了什么？</div>
+      <div class="qa-a">JSON 是模型输出结构化数据的通用载体；Pydantic 是 Python 的模型类（BaseModel + Field），用类型/校验约束结构。课程两处：① PydanticOutputParser 把「模型生成的 JSON 文本」解析成验证过的 Pydantic 对象；② <code>with_structured_output(PydanticModel)</code> 让模型直接输出符合 schema 的结构。面试关键：LLM 输出文本不可靠，结构化输出 = 「提示词规定格式 + 解析器强制 + Pydantic 校验」三层兜底；槽位填充用 JSON 抽取字段就是例子。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">限制</span></div>
+      <div class="qa-q">上下文限制（Context Limits）如何影响 RAG？document stuffing 问题是什么？</div>
+      <div class="qa-a">每个模型有最大上下文窗口，超出会截断或报错。把「整本知识库」塞进 prompt（document stuffing）必然超限，而且不相关的段落会稀释注意力、抬高成本。所以大文档必须先分块（chunking）+ 检索（只取相关块）+ 必要时用 Map-Reduce / Refine 处理「单块放不下」的情况。面试关键：上下文限制是「为什么需要检索」的第一性原因——<strong>不是所有数据都能进上下文，只能让最相关的进</strong>。</div>
+    </div>
+  </div>
+
+  <h4 class="qag">第四组 · 嵌入与检索</h4>
+  <div class="qa-grid">
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">必考</span></div>
+      <div class="qa-q">词嵌入、句嵌入、文档嵌入的区别？课程里 embed_query 和 embed_documents 为什么走两条路？</div>
+      <div class="qa-a">词嵌入给单个词向量；句/文档嵌入给整段文本一个固定长度向量，能直接算语义相似度。bi-encoder 架构让 query 和 passage 分别过同一个编码器得到两个向量，用点积/余弦衡量相关性——所以嵌入是「一次编码、向量可比」。课程里 embed_query（单条查询）和 embed_documents（批量文档）是同一模型的两条路径：文档离线批量预计算、查询在线实时编码。token 截断（truncate="END"）保证超长输入不崩。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">必考</span></div>
+      <div class="qa-q">bi-encoder 和 cross-encoder 的区别？各自用在哪儿？</div>
+      <div class="qa-a">bi-encoder：query 和 passage 分开各自编码成向量，之后只需算向量相似度——候选集可以<strong>预先索引、毫秒级检索</strong>，适合召回阶段（从百万文档里筛 top-100）。cross-encoder：把 query 和 passage <strong>拼在一起同时过模型</strong>，能充分建模两者交互，精度高但无法预计算、只能逐对跑，适合精排阶段（对 top-100 重排成 top-5）。工业 RAG 的标准是「bi-encoder 召回 + cross-encoder/LLM 重排」。面试答出「召回 vs 精排的分工」就是加分点。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">必考</span></div>
+      <div class="qa-q">向量存储（FAISS）如何工作？为什么需要「索引」而不是直接遍历？</div>
+      <div class="qa-a">向量存储 = 存向量 + 存原文（docstore）+ 提供相似度检索。FAISS 的 IndexFlatL2 是最朴素形态：暴力算 L2 距离，精确但 O(N)。数据量大后必须用 ANN（近似最近邻）索引：IVF 先聚类分层（只搜候选簇）、HNSW 用多层图导航——牺牲一点精度换数量级的提速。课程演示了 merge_from 合并多个索引、save_local/load_local 持久化。面试关键：理解「向量化（嵌入）→ 索引（加速）→ 检索（top-k）→ 映射回原文」整条链路，以及 allow_dangerous_deserialization 的反序列化风险。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">方法</span></div>
+      <div class="qa-q">PCA 和 t-SNE 的目的与区别？在语义护栏里各证明了什么？</div>
+      <div class="qa-a">两者都是降维可视化：把高维嵌入压到 2D，尽量保留点间关系，让人「看见」语义聚类。PCA 是线性方法：找方差最大的正交方向投影，快、可解释，但只保留全局线性结构；t-SNE 是非线性流形方法：让近邻在低维更紧、远距更疏，聚类边界更直观，但计算贵、随机性强（要固定 random_state）。护栏里 PCA/t-SNE 都展示了「好输入 vs 坏输入明显分团」——验证了「嵌入可区分语义」这个前提，分类器才值得训练。</div>
+    </div>
+  </div>
+
+  <h4 class="qag">第五组 · 数据与评估</h4>
+  <div class="qa-grid">
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">核心</span></div>
+      <div class="qa-q">合成数据（Synthetic Data）在课程里被用在哪几处？</div>
+      <div class="qa-a">三处：① 运行状态链——合成「预订旅行」对话，用槽位填充抽 slot；② RAG 评估——从文档池采样两段、让 LLM 生成问答对当基准答案；③ 语义护栏——让 LLM 生成好/坏/无关/有害四类代表性输入来训练分类器。共同逻辑：<strong>没有真实标注，就让 LLM 造「看起来真实」的数据</strong>。面试要点：合成数据的分布可能与真实分布有偏，只能当起点，最终要靠真实用户反馈校准。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge t">核心</span></div>
+      <div class="qa-q">如何评估一个聊天机器人的性能？LLM-as-a-Judge 的完整流程？</div>
+      <div class="qa-a">先定义「好坏」：发布前走典型用途 → 边界情况 → 渐进式发布。LLM-as-a-Judge：① 从文档池采样片段 → LLM 生成合成问答对（基准答案）；② 待评估链回答同一问题；③ 评判 LLM 比较两答案，输出 [1]/[2] 评分；④ 多轮聚合出 preference score。优点：无需人工标注、可复制、与人类判断一致；局限：裁判也是 LLM，有自我偏好、格式不稳、位置偏差。工程上可用 Ragas / LangSmith / LangChain Evaluators 现成方案。面试答「先想清楚指标意味着什么，再选评估器」会加分。</div>
+    </div>
+    <div class="qa-card">
+      <span class="qa-hint">点击看答案</span>
+      <div class="qa-head"><span class="badge">进阶</span><span class="badge">部署</span></div>
+      <div class="qa-q">Gradio 和 LangServe 的职责分工？</div>
+      <div class="qa-a">Gradio 是<strong>前端界面</strong>：几行代码做出可聊天的 Web 界面，支持流式、历史记录，用于人机交互演示。LangServe 是<strong>后端部署</strong>：把 Runnable 变成 REST/SSE API 服务（FastAPI + add_routes）。两者配合：Gradio 前端把请求发给 LangServe 端点（经 RemoteRunnable 或 HTTP），各自独立演进。面试关键：Gradio 解决「怎么给人用」，LangServe 解决「怎么给程序用」——界面与接口分离，是微服务思路在前端的延伸。</div>
+    </div>
+  </div>
+
+  <div class="callout c-idea" data-ic="💡"><span class="ct">面试现场话术示例</span>
+    <p>被问「讲讲 RAG」时，30 秒结构：<b>① 定义</b>——「RAG 是让 LLM 先检索相关资料、再基于资料生成答案的架构」；<b>② 为什么</b>——「解决知识固化、无法访问私有数据、幻觉三个问题，且比微调便宜、可溯源」；<b>③ 机制</b>——「文档离线嵌入进向量存储，查询时嵌入、检索 top-k、重排、拼进提示词、交给 LLM」；<b>④ 权衡</b>——「质量受检索和分块限制，需要评估（LLM-as-a-Judge）验证」。被追问就往下钻一层，答不出就说「我遇到这个问题会这样排查」。</p>
+  </div>
+</section>
+<!-- ============ 自测测验 ============ -->
+<section class="sec" id="sec-quiz">
+  <div class="sec-head">
+    <div class="sec-num nquiz">测验</div>
+    <div>
+      <div class="sec-title">自测测验</div>
+      <div class="sec-en">12 道题检验整门课 · 答完看解析</div>
+    </div>
+  </div>
+  <p class="sec-sub">每道题点击选项作答，立刻给出对错与解析。全对 = 面试基础知识过关；错 3 题以上，建议回到对应章节温习。选择题是对「概念能否用对场合」的检验。</p>
+  <div class="sec-rule"></div>
+
+  <div class="quiz" id="quiz-1"></div>
+  <div class="quiz-sum">
+    <span class="quiz-score">得分 <b>0</b> / 12</span>
+    <button class="btn" id="quiz-again">重新作答</button>
+  </div>
+
+  <h4>⚡ 速查表：一页记住关键模式</h4>
+  <div class="card">
+    <h5>Runnable 家族 · 一图分清</h5>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>组件</th><th>作用</th><th>典型用途</th></tr></thead>
+      <tbody>
+        <tr><td><code>RunnableLambda</code></td><td>把任意函数包成 Runnable</td><td><code>lambda x: x</code>、<code>docs2str</code></td></tr>
+        <tr><td><code>RunnablePassthrough</code></td><td>输入原样透传</td><td>调试、管道占位</td></tr>
+        <tr><td><code>RunnableAssign</code></td><td>在流上追加键值（不改原数据）</td><td>追加 <code>output</code>、<code>system</code>、<code>context</code></td></tr>
+        <tr><td><code>RunnableBranch</code></td><td>按条件选择分支（switch）</td><td>语义护栏切换 system 消息</td></tr>
+        <tr><td><code>RunnableSequence</code></td><td><code>a | b</code> 串联</td><td>一切链</td></tr>
+        <tr><td>隐式字典 <code>{...}</code></td><td>并行 RunnableMap</td><td><code>{'context': retriever…, 'question': …}</code></td></tr>
+        <tr><td><code>StrOutputParser</code></td><td>把消息转成字符串</td><td>链的出口</td></tr>
+        <tr><td><code>itemgetter</code>/<code>partial</code></td><td>取字段 / 预填参数</td><td>从字典取值、注入固定依赖</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h5>三层调用链 · 从用户到 GPU</h5>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>层次</th><th>工具</th><th>关注点</th></tr></thead>
+      <tbody>
+        <tr><td>应用层</td><td>LangChain / LCEL / LangServe / Gradio</td><td>编排、状态、UI、部署</td></tr>
+        <tr><td>协议层</td><td>OpenAI 兼容 <code>/v1/chat/completions</code>、SSE 流式</td><td>请求/响应格式、流式 token</td></tr>
+        <tr><td>服务层</td><td>NIM 微服务、NGINX、in-flight batching</td><td>吞吐、扩缩容、路由</td></tr>
+      </tbody>
+    </table></div>
+    <h5>常见坑 · 一分钟扫雷</h5>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>坑</th><th>后果</th><th>应对</th></tr></thead>
+      <tbody>
+        <tr><td><code>allow_dangerous_deserialization</code> 缺省</td><td>加载本地索引报错</td><td>只对可信文件传 <code>True</code></td></tr>
+        <tr><td>文档太长直接塞 prompt</td><td>超上下文 / 注意力稀释</td><td>分块 + 检索 + Refine/Map-Reduce</td></tr>
+        <tr><td>协程创建后不 await / 不 close</td><td>警告、资源泄漏</td><td><code>asyncio.gather</code> 或 <code>close()</code></td></tr>
+        <tr><td>并发嵌入无限叠加</td><td>服务限流 / 资源耗尽</td><td><code>Semaphore(value=10)</code></td></tr>
+        <tr><td>API Key 硬编码进代码</td><td>泄露风险</td><td>环境变量 <code>NVIDIA_API_KEY</code></td></tr>
+        <tr><td>merge_from 后继续用被合并的 store</td><td>索引已被优化掉</td><td>只用聚合后的新 store</td></tr>
+        <tr><td>服务器常驻阻塞 notebook</td><td>其余单元格卡死</td><td>独立文件 + 停按钮 ×2 / 硬重启内核</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+</div>
+</main>
+
+<!-- ============ 页脚 ============ -->
+<div class="footer">
+  <div class="foot-inner">
+    <div class="foot-brand"><span class="foot-mark">🧠</span> Building RAG Agents with LLMs · 交互式学习报告</div>
+    <div class="foot-links">
+      <span class="foot-item">📚 覆盖 9 个 notebook + 6.4 语义护栏</span>
+      <span class="foot-item">🗂 78 张面试问答卡片</span>
+      <span class="foot-item">🎬 10 段数据流动画 + 流式对比</span>
+    </div>
+    <div class="foot-note">基于 NVIDIA DLI《使用 LLM 构建 RAG 智能体》课程代码整理 · 供讲师认证面试备考使用</div>
+    <div class="foot-tip">小提示：顶栏可以折叠章节 · 右上角「回到顶部」随时返回 · 点 ⌘/Ctrl+F 可以全文搜索</div>
+  </div>
+</div>
+<style>
+/* ===== 补充样式：交互动效 ===== */
+html{scroll-behavior:smooth}
+.sec{scroll-margin-top:92px}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.anim-stage{position:relative}
+.anim-stage .node{z-index:2}
+.anim-svg{z-index:1}
+.node.on{border-color:var(--green);background:#f2f9e4;box-shadow:0 0 0 3px rgba(118,185,0,.18),0 4px 14px rgba(118,185,0,.22);color:#1d4a1d;transform:translate(-50%,-50%) scale(1.05)}
+.node.future{opacity:.5;filter:grayscale(.5)}
+.anim-svg .edge{stroke:#b7cdab;stroke-width:2;fill:none;opacity:.55;stroke-dasharray:4 4}
+.anim-svg .token{fill:var(--green);filter:drop-shadow(0 0 5px rgba(118,185,0,.85));transition:transform .9s linear}
+.anim-dot.cur{background:var(--green);transform:scale(1.25)}
+.anim-dot.done{background:#a9d14f}
+.cap-i{display:inline-block;background:var(--green);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700;margin-right:8px;flex:none}
+.anim-caption{display:flex;align-items:flex-start;gap:0;margin-top:8px}
+.anim-caption .cap-t{line-height:1.6}
+.code-line.hot{background:#20291b;box-shadow:inset 3px 0 0 var(--green)}
+.code-line.hot code{color:#c9eda0}
+.detail-panel.open{display:block;animation:fadein .25s}
+.qa-a{display:none}
+.qa-card.open .qa-a{display:block;animation:fadein .25s}
+.qa-card.open{box-shadow:0 6px 18px rgba(118,185,0,.14)}
+.badge.g{background:#e7f3dc;color:#3d6b1f}
+.badge.t{background:#e0f0f5;color:#1d6a78}
+.tip{position:fixed;background:#141b16;color:#d9e6cf;border:1px solid #2e3a2c;padding:9px 13px;border-radius:8px;font-size:12.5px;max-width:330px;line-height:1.6;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;z-index:999;box-shadow:0 8px 24px rgba(0,0,0,.28);font-family:var(--sans)}
+.tip.show{opacity:1;transform:none}
+.nav-collapse{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;flex:none;font-family:var(--sans);transition:.15s}
+.nav-collapse:hover{border-color:var(--green);color:var(--green)}
+.nav-tabs.collapsed{max-height:0;padding-top:0;padding-bottom:0;border:0}
+.quiz-title{font-weight:700;margin-bottom:10px;font-size:15px;line-height:1.5}
+.quiz-n{display:inline-block;background:var(--green);color:#fff;border-radius:6px;padding:1px 8px;font-size:12px;margin-right:8px;font-weight:700}
+.quiz-opt.ok{border-color:#4caf50;background:#eaf7ea;color:#1f5f22;font-weight:600}
+.quiz-opt.no{border-color:#e5534b;background:#fdecec;color:#a03030}
+.quiz-exp{margin-top:12px;background:#f2f5ee;border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:13.5px;line-height:1.65;display:none;animation:fadein .25s;color:#2f3834}
+.quiz-q.done .quiz-exp{display:block}
+.quiz-sum{display:flex;align-items:center;gap:14px;margin-top:6px}
+.quiz-score{font-size:15px;font-weight:600}
+.quiz-score b{color:var(--green);font-size:20px}
+.btn{border:1px solid var(--green);background:var(--green);color:#fff;border-radius:8px;padding:6px 16px;font-size:13.5px;cursor:pointer;font-family:var(--sans);font-weight:600;transition:.15s}
+.btn:hover{filter:brightness(1.08)}
+.chk-progress{display:flex;align-items:center;gap:12px;margin-top:14px}
+.chk-bar{flex:1;height:9px;background:#e3e9df;border-radius:99px;overflow:hidden}
+.chk-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),#a5d800);border-radius:99px;transition:width .35s}
+.chk-num{font-size:13px;color:#4a5a4a;white-space:nowrap}
+.tbl-wrap{overflow-x:auto;margin:6px 0 4px}
+.card h5{margin:18px 0 6px;font-size:15px;color:#26332a;display:flex;align-items:center;gap:8px}
+.card h5:first-child{margin-top:2px}
+.term .tline{margin:0;white-space:pre-wrap;word-break:break-all}
+.term .tstream{color:#9fd06a;margin-top:6px}
+</style>
+<script>
+"use strict";
+(function(){
+/* ================== 工具 ================== */
+function $(s,c){return (c||document).querySelector(s)}
+function $$(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))}
+var NS='http://www.w3.org/2000/svg';
+
+/* ================== 顶部导航 / 滚动 ================== */
+var navTabs=$('#navTabs'), progressBar=$('#progressBar');
+var tabs=$$('.nav-tab'), sections=$$('.sec');
+
+/* 折叠按钮 */
+if(navTabs){
+  var colBtn=document.createElement('button');
+  colBtn.className='nav-collapse'; colBtn.textContent='⏷ 收起导航';
+  colBtn.addEventListener('click',function(){
+    navTabs.classList.toggle('collapsed');
+    colBtn.textContent=navTabs.classList.contains('collapsed')?'⏵ 展开导航':'⏷ 收起导航';
+  });
+  var inner=document.querySelector('.topbar-inner');
+  if(inner) inner.appendChild(colBtn);
+}
+/* 回到顶部 */
+var totop=document.createElement('button');
+totop.className='totop'; totop.id='totopBtn'; totop.innerHTML='↑';
+totop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+document.body.appendChild(totop);
+
+function onScroll(){
+  var y=window.scrollY||0;
+  if(progressBar){
+    var doc=document.documentElement;
+    var max=(doc.scrollHeight-window.innerHeight)||1;
+    progressBar.style.width=Math.min(100,Math.max(0,y/max*100))+'%';
+  }
+  if(totop) totop.style.opacity=(y>600)?'1':'0';
+  if(totop) totop.style.pointerEvents=(y>600)?'auto':'none';
+  /* scroll-spy */
+  var probe=y+130, cur='sec-cover';
+  for(var i=0;i<sections.length;i++){
+    var r=sections[i].getBoundingClientRect();
+    if(r.top<=130) cur=sections[i].id;
+  }
+  tabs.forEach(function(t){t.classList.toggle('active',t.dataset.target===cur)});
+}
+tabs.forEach(function(t){
+  t.addEventListener('click',function(){
+    var el=document.getElementById(t.dataset.target);
+    if(el) el.scrollIntoView({behavior:'smooth'});
+  });
+});
+window.addEventListener('scroll',onScroll,{passive:true});
+window.addEventListener('resize',onScroll);
+onScroll();
+
+/* ================== 代码行：悬浮解释 + 点击详情 ================== */
+var tip=document.createElement('div'); tip.className='tip'; document.body.appendChild(tip);
+$$('.code-line').forEach(function(l){
+  var t=l.getAttribute('data-tip');
+  if(t){
+    l.addEventListener('mouseenter',function(e){tip.innerHTML=t;tip.classList.add('show')});
+    l.addEventListener('mousemove',function(e){
+      tip.style.left=Math.min(e.clientX+14,window.innerWidth-345)+'px';
+      tip.style.top=(e.clientY+16)+'px';
+    });
+    l.addEventListener('mouseleave',function(){tip.classList.remove('show')});
+  }
+  var dpId=l.getAttribute('data-dp');
+  if(dpId){
+    l.addEventListener('click',function(){
+      var box=l.closest('.codebox'); if(!box) return;
+      var panel=box.querySelector('#'+dpId);
+      if(!panel) return;
+      var isOpen=panel.classList.contains('open');
+      $$('.detail-panel.open',box).forEach(function(p){p.classList.remove('open')});
+      $$('.code-line.hot',box).forEach(function(x){x.classList.remove('hot')});
+      if(!isOpen){panel.classList.add('open');l.classList.add('hot');panel.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    });
+  }
+});
+
+/* ================== 复制代码 ================== */
+$$('.cb-cta').forEach(function(b){
+  b.addEventListener('click',function(){
+    var box=b.closest('.codebox');
+    var text=$$('.code-line code',box).map(function(c){return c.textContent}).join('\n');
+    var done=function(){var old=b.textContent;b.textContent='✓ 已复制';setTimeout(function(){b.textContent=old},1400)};
+    function fb(){var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fb();done()})}
+    else{fb();done()}
+  });
+});
+
+/* ================== 问答卡片翻牌 ================== */
+$$('.qa-card').forEach(function(c){
+  c.addEventListener('click',function(){c.classList.toggle('open')});
+});
+
+/* ================== StepRunner 动画引擎 ================== */
+var ANIM_DEFS=window.ANIM_DEFS||{};
+var TOKEN_MS=950, AUTO_PAUSE=2350;
+
+function Runner(id,def){
+  this.id=id; this.def=def;
+  this.stage=document.getElementById(def.stage);
+  if(!this.stage) return;
+  this.anim=this.stage.closest('.anim');
+  this.nodes={};
+  $$('.node',this.stage).forEach(function(n){this.nodes[n.getAttribute('data-node')]=n}.bind(this));
+  this.capI=$('.cap-i',this.anim); this.capT=$('.cap-t',this.anim);
+  this.svg=document.createElementNS(NS,'svg');
+  this.svg.setAttribute('class','anim-svg');
+  this.stage.appendChild(this.svg);
+  this.lines={}; this.pts={}; this.token=null; this.timer=null; this.tokenRaf=null;
+  this.auto=false; this.finished=false; this.step=0; this.valid=true;
+  var self=this;
+  (def.edges||[]).forEach(function(e){
+    var k=e[0]+'|'+e[1];
+    self.pts[k]={a:e[0],b:e[1],x1:0,y1:0,x2:0,y2:0};
+  });
+  this.buildControls();
+  this.computeLayout();
+  this.renderStep(0);
+}
+Runner.prototype.setNode=function(id,mode){
+  var n=this.nodes[id]; if(!n) return;
+  n.classList.remove('on','dim','future');
+  if(mode==='on') n.classList.add('on');
+  else if(mode==='dim') n.classList.add('dim');
+  else n.classList.add('future');
+};
+Runner.prototype.computeLayout=function(){
+  var sr=this.stage.getBoundingClientRect();
+  var self=this;
+  this.svg.innerHTML='';
+  this.lines={};
+  Object.keys(this.pts).forEach(function(k){
+    var p=self.pts[k], A=self.nodes[p.a], B=self.nodes[p.b];
+    if(!A||!B) return;
+    var ar=A.getBoundingClientRect(), br=B.getBoundingClientRect();
+    p.x1=ar.left+ar.width/2-sr.left; p.y1=ar.top+ar.height/2-sr.top;
+    p.x2=br.left+br.width/2-sr.left; p.y2=br.top+br.height/2-sr.top;
+    var line=document.createElementNS(NS,'line');
+    line.setAttribute('class','edge');
+    line.setAttribute('x1',p.x1);line.setAttribute('y1',p.y1);
+    line.setAttribute('x2',p.x2);line.setAttribute('y2',p.y2);
+    self.svg.appendChild(line); self.lines[k]=line;
+  });
+};
+Runner.prototype.moveToken=function(k,onDone){
+  var p=this.pts[k]; if(!p) return onDone&&onDone();
+  if(!this.token){
+    this.token=document.createElementNS(NS,'circle');
+    this.token.setAttribute('class','token'); this.token.setAttribute('r','6');
+    this.svg.appendChild(this.token);
+  }
+  var t=this.token, x0=p.x1, y0=p.y1, x1=p.x2, y1=p.y2;
+  t.setAttribute('cx',x0); t.setAttribute('cy',y0);
+  t.style.opacity='1';
+  var t0=null, dur=TOKEN_MS, self=this;
+  function frame(ts){
+    if(!t0) t0=ts;
+    var u=Math.min(1,(ts-t0)/dur);
+    var e=1-Math.pow(1-u,2);
+    t.setAttribute('cx',x0+(x1-x0)*e);
+    t.setAttribute('cy',y0+(y1-y0)*e);
+    if(u<1){self.tokenRaf=requestAnimationFrame(frame)}
+    else{t.setAttribute('cx',x1);t.setAttribute('cy',y1);t.style.opacity='0';
+      setTimeout(function(){self.svg.removeChild(t);self.token=null},300);
+      onDone&&onDone();
+    }
+  }
+  this.tokenRaf=requestAnimationFrame(frame);
+};
+Runner.prototype.cancelToken=function(){
+  if(this.tokenRaf){cancelAnimationFrame(this.tokenRaf);this.tokenRaf=null}
+  if(this.token){this.svg.removeChild(this.token);this.token=null}
+};
+Runner.prototype.renderStep=function(i){
+  this.step=i;
+  var s=this.def.steps[i]; if(!s) return;
+  var isStart=(i===0&&this.def.start);
+  var onList=isStart?(this.def.start.on||[]):(s.on||[]);
+  var offList=isStart?(this.def.start.off||[]):(s.off||[]);
+  var self=this;
+  onList.forEach(function(id){self.setNode(id,'on')});
+  offList.forEach(function(id){self.setNode(id,isStart?'future':'dim')});
+  /* caption */
+  if(this.capI) this.capI.textContent=s.final?'✓':String(i+1);
+  if(this.capT) this.capT.textContent=s.capt||'';
+  /* dots */
+  $$('.anim-dot',this.controls).forEach(function(d,idx){
+    d.classList.toggle('cur',idx===i);
+    d.classList.toggle('done',idx<i);
+  });
+  /* token move */
+  if(s.move){
+    var edgeKey=null;
+    Object.keys(this.pts).forEach(function(k){
+      if(edgeKey) return;
+      var p=self.pts[k];
+      if(p.b===s.move&&self.nodes[p.a]&&self.nodes[p.a].classList.contains('on')) edgeKey=k;
+    });
+    if(!edgeKey) Object.keys(this.pts).forEach(function(k){if(!edgeKey&&self.pts[k].b===s.move)edgeKey=k});
+    if(edgeKey) this.moveToken(edgeKey,null);
+  }
+};
+Runner.prototype.buildControls=function(){
+  this.controls=$('.anim-controls',this.anim);
+  if(!this.controls) return;
+  this.controls.innerHTML='';
+  var self=this;
+  function mk(html,cls,fn){var b=document.createElement('button');b.className=cls;b.innerHTML=html;b.addEventListener('click',fn);return b}
+  this.btnPrev=mk('‹ 上一步','anim-btn',function(){self.manual(-1)});
+  this.btnPlay=mk('▶ 播放','anim-btn primary',function(){self.auto?self.stop():self.play()});
+  this.btnNext=mk('下一步 ›','anim-btn',function(){self.manual(1)});
+  this.btnRestart=mk('↺ 重播','anim-btn',function(){self.restart()});
+  this.dots=document.createElement('div'); this.dots.className='anim-dots';
+  this.def.steps.forEach(function(s,idx){
+    var d=document.createElement('span'); d.className='anim-dot';
+    d.title='步骤 '+(idx+1);
+    d.addEventListener('click',function(){self.jump(idx)});
+    self.dots.appendChild(d);
+  });
+  this.controls.appendChild(this.btnPrev);
+  this.controls.appendChild(this.btnPlay);
+  this.controls.appendChild(this.btnNext);
+  this.controls.appendChild(this.dots);
+  this.controls.appendChild(this.btnRestart);
+};
+Runner.prototype.play=function(){
+  if(this.finished){this.finished=false;this.step=-1}
+  this.auto=true; this.btnPlay.textContent='⏸ 暂停';
+  this.advance();
+};
+Runner.prototype.advance=function(){
+  if(!this.auto) return;
+  var self=this;
+  var s=this.def.steps[this.step+1];
+  if(!s){this.finish();return}
+  this.step++;
+  this.renderStep(this.step);
+  var wait=(s.move?TOKEN_MS+200:350)+AUTO_PAUSE;
+  this.timer=setTimeout(function(){self.advance()},wait);
+};
+Runner.prototype.finish=function(){
+  this.auto=false; this.finished=true;
+  if(this.btnPlay) this.btnPlay.textContent='↺ 重播';
+};
+Runner.prototype.stop=function(){
+  this.auto=false;
+  if(this.timer){clearTimeout(this.timer);this.timer=null}
+  this.cancelToken();
+  if(this.btnPlay) this.btnPlay.textContent='▶ 播放';
+};
+Runner.prototype.manual=function(dir){
+  this.stop();
+  var i=this.step+dir;
+  if(i<0) i=0; if(i>=this.def.steps.length) i=this.def.steps.length-1;
+  this.renderStep(i);
+};
+Runner.prototype.jump=function(i){
+  this.stop();
+  this.renderStep(i);
+};
+Runner.prototype.restart=function(){
+  this.stop(); this.finished=false;
+  var self=this;
+  Object.keys(this.nodes).forEach(function(id){self.setNode(id,'future')});
+  this.renderStep(0);
+};
+
+var runners=[];
+Object.keys(ANIM_DEFS).forEach(function(id){
+  var r=new Runner(id,ANIM_DEFS[id]);
+  if(r.valid!==false) runners.push(r);
+});
+var layoutT;
+window.addEventListener('resize',function(){
+  if(layoutT) clearTimeout(layoutT);
+  layoutT=setTimeout(function(){runners.forEach(function(r){r.computeLayout()})},200);
+});
+setTimeout(function(){runners.forEach(function(r){r.computeLayout()})},400);
+
+/* ================== 自测测验 ================== */
+var QUIZ=[
+  {q:"LCEL 里 {‘context’: retriever, ‘question’: fn} 这个字典出现在管道中时，LangChain 会把它当成什么？",
+   opts:["RunnableSequence（串联）","RunnableBranch（条件分支）","RunnableParallel / RunnableMap（并行映射）","RunnablePassthrough（透传）"],a:2,
+   exp:"隐式字典会被自动包装成并行 RunnableMap：各键互相独立、并发计算，最后合并成一个字典往下游传。"},
+  {q:"as_retriever() 返回的对象本质上是什么？",
+   opts:["一个向量存储","一个 Runnable：输入查询、输出相关 Document 列表","一个嵌入模型","一个文档加载器"],a:1,
+   exp:"它把向量存储包装成检索器，并实现 Runnable 协议——所以能 invoke()、能直接放进 | 管道。"},
+  {q:"流式响应中，最后一个 chunk 的 delta.content 通常是？",
+   opts:["空字符串 ''","None","'[DONE]'","直接抛异常"],a:1,
+   exp:"末 chunk 的 content 为 None，带 finish_reason='stop'。代码里用 if … is not None 过滤掉它。"},
+  {q:"FAISS.load_local(…, allow_dangerous_deserialization=True) 里这个参数存在的根本原因是？",
+   opts:["索引文件太大需要授权","FAISS 用 pickle 反序列化，可能执行任意代码","需要 GPU 权限","防止并发加载"],a:1,
+   exp:"pickle 反序列化不受信文件 = 任意代码执行风险。所以必须显式确认『我信任这个文件』。"},
+  {q:"RunnableAssign({'output': …}) 与 RunnablePassthrough 的最大区别？",
+   opts:["没有区别","Assign 只透传，Passthrough 追加键","Assign 在流上追加/修改键，Passthrough 原样透传","Assign 用于远程调用"],a:2,
+   exp:"Assign 让链上的字典多出/更新键（如 output、system、context）；Passthrough 只是原样透传，常用于调试和占位。"},
+  {q:"语义护栏用「嵌入 + 分类器」而非让 LLM 直接判断好坏，最主要动机是？",
+   opts:["分类器更聪明","自回归判断延迟高、资源开销大且不稳定","LLM 不能判断好坏","分类器能理解语义"],a:1,
+   exp:"让 LLM 判断 = 一次生成式推理，慢且结果不确定；嵌入+分类器每次只多一次嵌入查询，判断确定、毫秒级。"},
+  {q:"tasks 里是 aembed_query 生成的协程，asyncio.gather(*tasks) 的作用是？",
+   opts:["按顺序依次执行","并发执行并聚合，总耗时约等于最慢的单个","取消未完成的任务","把结果拼成字符串"],a:1,
+   exp:"gather 把所有协程并发送出去，等全部完成后一起返回。总耗时从『N×单次』降为『约等于最慢一次』。"},
+  {q:"asyncio.Semaphore(value=10) 的用途是？",
+   opts:["给每个请求加 10 秒超时","把同时进行的并发请求数限制在 ≤10","把数据切成 10 块","允许 10 次失败重试"],a:1,
+   exp:"信号量是并发闸门：并发无限叠加会触发服务限流、资源耗尽。课程实测并发 10 收益最大。"},
+  {q:"bi-encoder 适合召回、cross-encoder 适合精排，根本原因是？",
+   opts:["bi-encoder 模型更大","bi-encoder 可预计算向量并建索引，cross-encoder 需逐对计算但精度更高","cross-encoder 处理不了长文本","两者没有实际区别"],a:1,
+   exp:"bi-encoder 把 query 和 passage 分开编码，能预先索引、毫秒级海量检索；cross-encoder 拼接二者建模交互，精度高但只能对少量候选逐对跑。"},
+  {q:"LongContextReorder（long_reorder）解决的是？",
+   opts:["文档太长超出上下文","LLM 对长上下文『中间部分』注意力弱，把长文档往中间放","检索结果去重","嵌入维度太高"],a:1,
+   exp:"lost in the middle：开头结尾记忆好、中间易忘。重排把长文档挪到中间、关键内容放头尾，提升利用效果。"},
+  {q:"RAG 评估里用「合成问答对」当基准答案的核心逻辑是？",
+   opts:["用真实人工标注","从文档池采样片段，让 LLM 基于片段出题并作答","直接抄课程示例","让 RAG 自己回答自己的问题"],a:1,
+   exp:"没有标注就『造标注』：题目和答案都从文档本身生成，可无限量、几乎零成本，但分布可能与真实用户问题有偏。"},
+  {q:"用向量存储做对话记忆（save_memory_and_get_output）的主要优点是？",
+   opts:["完全精确地回放历史","按语义检索相关历史、防上下文膨胀，且无需 LLM 做槽位填充","不需要嵌入模型","记忆永不失效"],a:1,
+   exp:"只检索相关片段而非全量历史，避免上下文无限增长。代价是检索是『语义近似』而非精确回放。"}
+];
+var score=0;
+function renderQuiz(){
+  var host=$('#quiz-1'); if(!host) return;
+  host.innerHTML='';
+  score=0; updateScore();
+  QUIZ.forEach(function(item,i){
+    var box=document.createElement('div'); box.className='quiz-q';
+    var h=document.createElement('div'); h.className='quiz-title';
+    h.innerHTML='<span class="quiz-n">Q'+(i+1)+'</span>'+item.q;
+    box.appendChild(h);
+    var w=document.createElement('div');
+    item.opts.forEach(function(o,j){
+      var b=document.createElement('button'); b.className='quiz-opt'; b.textContent=o;
+      b.addEventListener('click',function(){answer(box,item,j)});
+      w.appendChild(b);
+    });
+    box.appendChild(w);
+    var e=document.createElement('div'); e.className='quiz-exp';
+    box.appendChild(e);
+    host.appendChild(box);
+  });
+}
+function answer(box,item,j){
+  if(box.classList.contains('done')) return;
+  box.classList.add('done');
+  $$('.quiz-opt',box).forEach(function(b,k){
+    b.classList.add(k===item.a?'ok':'no');
+  });
+  var e=box.querySelector('.quiz-exp');
+  e.innerHTML=(j===item.a?'✅ 答对了！':'❌ 答错了（正确项已标绿）')+'　'+item.exp;
+  if(j===item.a) score++;
+  updateScore();
+  e.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function updateScore(){
+  var el=$('.quiz-score b'); if(el) el.textContent=score;
+}
+var again=$('#quiz-again');
+if(again) again.addEventListener('click',renderQuiz);
+renderQuiz();
+
+/* ================== 知识点自检清单 ================== */
+var CHK_KEY='ragqa-checklist-v1';
+var chks=$$('.chk input');
+function updateChk(){
+  var n=chks.filter(function(c){return c.checked}).length;
+  var bar=$('.chk-bar i'); if(bar) bar.style.width=(n/chks.length*100)+'%';
+  var num=$('.chk-num'); if(num) num.textContent=n+' / '+chks.length+' 已掌握';
+}
+function loadChk(){
+  var saved=null;
+  try{saved=localStorage.getItem(CHK_KEY)}catch(e){}
+  var set={}; if(saved) saved.split(',').forEach(function(k){if(k)set[k]=1});
+  chks.forEach(function(c){c.checked=!!set[c.getAttribute('data-k')]});
+  updateChk();
+}
+chks.forEach(function(c){
+  c.addEventListener('change',function(){
+    var arr=chks.filter(function(x){return x.checked}).map(function(x){return x.getAttribute('data-k')});
+    try{localStorage.setItem(CHK_KEY,arr.join(','))}catch(e){}
+    updateChk();
+  });
+});
+loadChk();
+
+/* ================== 流式 vs 非流式 对比 ================== */
+(function(){
+  var btn=$('#btn-stream'), rst=$('#btn-stream-reset');
+  if(!btn) return;
+  var non=$('#term-non'), str=$('#term-str'), capt=$('#stream-capt');
+  var SENTENCE='Hello! I am an NVIDIA AI assistant, here to help you.';
+  var WORDS=SENTENCE.split(' ');
+  var running=false, timers=[];
+  function clean(){timers.forEach(clearTimeout);timers=[];running=false;btn.disabled=false;btn.textContent='▶ 开始对比'}
+  function resetTerms(){
+    non.innerHTML='<div class="tline">$ POST /v1/chat/completions …</div>';
+    str.innerHTML='<div class="tline">$ POST /v1/chat/completions …</div>';
+  }
+  function addNon(line){var d=document.createElement('div');d.className='tline';d.textContent=line;non.appendChild(d)}
+  function addStr(line){var d=document.createElement('div');d.className='tline';d.textContent=line;str.appendChild(d)}
+  btn.addEventListener('click',function(){
+    if(running) return; running=true; btn.disabled=true; btn.textContent='对比中…';
+    resetTerms();
+    var t0=performance.now();
+    var t1=setTimeout(function(){
+      addNon('data: {"choices":[{"delta":{"content":"'+SENTENCE+'"}}]}');
+      addNon('data: [DONE]');
+      addNon('✓ 首 token '+( (performance.now()-t0)/1000 ).toFixed(2)+'s 到达，整句一次性返回');
+      capt.textContent='非流式已吐出整句（'+((performance.now()-t0)/1000).toFixed(2)+'s）；流式还在逐字输出…';
+    },1500);
+    timers.push(t1);
+    var acc='', k=0;
+    var t2=setTimeout(function tick(){
+      if(k<WORDS.length){
+        acc+=(acc?' ':'')+WORDS[k];
+        addStr('data: {"delta":{"content":"'+WORDS[k]+'"}}');
+        k++;
+        timers.push(setTimeout(tick,150));
+      }else{
+        addStr('data: [DONE]');
+        addStr('✓ 首 token 约 0.30s 到达，之后逐字浮现');
+        capt.innerHTML='<b>对比完成：</b>非流式首 token '+((performance.now()-t0)/1000).toFixed(2)+'s（憋着等整句）；流式首 token 0.30s（逐字浮现）。这也是为什么聊天界面几乎都用流式。';
+        running=false; btn.disabled=false; btn.textContent='▶ 再来一次';
+      }
+    },300);
+    timers.push(t2);
+    capt.textContent='正在对比…左边非流式在后台憋 1.5s，右边流式 300ms 就开始吐第一个词…';
+  });
+  if(rst) rst.addEventListener('click',function(){
+    clean(); resetTerms();
+    capt.innerHTML='点击「开始对比」：非流式一次等待 ~1.5s 才吐出整句；流式约 250ms 就来了第一个 token，之后逐字浮现——所以聊天界面几乎都用流式。';
+  });
+})();
+
+})();
+</script>
+</body>
+</html>
